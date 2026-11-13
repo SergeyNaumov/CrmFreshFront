@@ -84,6 +84,19 @@ Output **must** land in `dist/js`, `dist/css`, `dist/fonts` + `dist/index.html` 
 
 `Dockerfile`: `node:16`, `npm install`, `CMD npm run serve`. `docker-compose.yml`: port `127.0.0.1:8081:8081`, volume `.` + anonymous `/app/node_modules`, `NODE_ENV=development`.
 
+## Где живёт тенант-специфика
+
+| Тенант | vite mode / base | Компоненты | Роуты фронта | Бэкенд |
+|---|---|---|---|---|
+| svcms-manager (CRM) | `svcms` / `/manager/` | `src/components/svcmsManager/` | `/vue/ds-*`, `/vue/page-constructor/*` | `routes/svcms/`, `lib/svcmsmanager/`, `configs/svcmsmanager/` (CrmFreshBackend) |
+| svcms.admin | default / `/` | `src/components/svcmsAdmin/` | `/vue/svcmsadmin-*` | `routes/svcmsadmin/` |
+| trade | `trade` / `/CrmFresh/` | (свои папки) | — | `routes/`, `config_trade.py` |
+| прочие manager-варианты | `svcms` / `/manager/` | — | — | свои `config_*.py` |
+
+Правило: общие `EditForm`, `fields/`, `LeftMenu`, `dynamic_component_loader.js`
+— тенант-нейтральны; специфику — через конфиг (`window.config.*`, флаги в
+`configure.js`), не через имена тенантов в общем коде.
+
 ## Git / artifacts
 
 - `dist/` is partly committed (~240 files); `.gitignore` excludes `dist/js`, `dist/css`, `dist/files`.

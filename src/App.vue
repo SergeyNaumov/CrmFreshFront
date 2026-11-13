@@ -35,7 +35,7 @@
             <v-icon size="small">fa fa-home</v-icon>&nbsp; {{title}}
           </v-toolbar-title>
           <v-spacer></v-spacer>
-          <a v-if="site" :href="site" target="_blank" class="app-bar-site-link">
+          <a v-if="site_link" :href="site_link" target="_blank" class="app-bar-site-link">
             <v-icon size="small">fa fa-external-link</v-icon>&nbsp; перейти на сайт
           </a>
           <Messenger v-if="false" :config="app_components.navigator" :manager="manager"/>
@@ -114,6 +114,14 @@ export default {
         computed: {
            route(){ return this.$route },
            isBlank(){ return this.$route.meta && this.$route.meta.blank === true },
+           // «Перейти на сайт» только если бэк отдал реальный URL сайта
+           // (не пустышка http:// и не сама админка — у svcms.admin host
+           // совпадает с origin).
+           site_link(){
+             const s = this.site || ''
+             if (!s || /^https?:\/\/$/.test(s) || s === location.origin) return ''
+             return s
+           },
         },
         created(){
           self=this

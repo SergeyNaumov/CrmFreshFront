@@ -20,6 +20,19 @@ npm run build_svcms  # mode svcms,   base /manager/
 
 Tenant = `mode` in `vite.config.js`; runtime config = `public/configure.js`.
 
+## Тенанты и изоляция (важно)
+
+Репо — **универсальный конструктор CRM** (деплои: trade, dostavka, fas,
+ls_rental, adminbot, assyst-ant/beyeezy/crimea/translab managers, svcms.admin,
+svcms.manager). Правило изоляции:
+- тенант-специфика UI — только в `src/components/<Tenant>/` (`svcmsAdmin`,
+  `svcmsManager`) и в роутах с префиксом тенанта; **не** в общих `EditForm`,
+  `fields/`, `LeftMenu`, `dynamic_component_loader.js`;
+- тенант-специфику в общих механизмах — через конфиг/флаги
+  (`window.config.*`, `frontend.*` в схемах форм), не через имена тенантов в коде;
+- правя общее, проверяй другие тенанты (`build-and-tenant.md` § «Где живёт
+  тенант-специфика»).
+
 ## Подводные камни (дорогие инциденты)
 
 - **Никогда не деплоить svcms-manager сборкой `npm run build`** (mode default,

@@ -230,13 +230,14 @@ export default {
     },
     methods:{
       // URL файла: ./files/... — это файлы САЙТА (docroot), они отдаются из
-      // корня домена. Менеджер живёт по префиксу (/manager/) — подставлять
-      // BaseUrl нельзя, иначе превью уходит на /manager/files/... → 404.
+      // корня домена. Если тенант объявил SiteFilesRoot (configure.js) —
+      // префикс BaseUrl не подставляем, иначе превью уходит на
+      // <baseUrl>/files/... → 404. Флаг конфига, а не имя тенанта в коде.
       // Аргумент приводим к строке: value/filename в некоторых формах приходят
       // не строкой — иначе startsWith падает и РЕНДЕР ВСЕГО ПОЛЯ ломается.
       file_url(p){
         p=String(p==null?'':p)
-        if(p.startsWith('/files/') && String(window.BackendBase||'').indexOf('/manager')!==-1)
+        if(p.startsWith('/files/') && window.config && window.config.SiteFilesRoot)
           return p
         return (BaseUrl+p).replace('//','/')
       // ВАЖНО: это METHOD, не computed — вызывается с аргументом;
