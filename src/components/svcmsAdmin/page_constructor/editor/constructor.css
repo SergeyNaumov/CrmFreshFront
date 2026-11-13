@@ -164,6 +164,7 @@
 .pcb-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; row-gap: 4px; margin-bottom: 8px; }
 .pcb-row > label { flex: 0 0 150px; font-size: 12px; color: #586079; padding-top: 6px; }
 .pcb-row__control { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; row-gap: 6px; align-items: center; }
+.pcb-row__hint { flex: 1 1 100%; margin: -2px 0 4px 158px; font-size: 11px; line-height: 1.35; color: #8a92a6; }
 .pcb-row__control > .pcb-field { flex: 1; min-width: 0; }
 .pcb-row__control > label.pcb-switch { flex: 0 0 auto; }
 .pcb-pick { flex: 0 0 auto; font-size: 15px; }

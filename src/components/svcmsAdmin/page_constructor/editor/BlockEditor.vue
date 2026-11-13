@@ -137,6 +137,7 @@
                       <button v-if="!compact && isImageField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать изображение">🖼</button>
                       <button v-else-if="!compact && isEmojiField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать эмодзи">😀</button>
                     </div>
+                    <div class="pcb-row__hint" v-if="pp.hint">{{ pp.hint }}</div>
                   </div>
                 </template>
 
