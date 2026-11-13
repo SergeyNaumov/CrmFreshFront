@@ -15,7 +15,8 @@
   display: grid;
   /* Фото в карточке товара уменьшено ~на 30% (было 1.05fr) — больше места
      под подробное описание и характеристики. */
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  /* Галерея фиксированной ширины (как в gv-quick), инфо — на всю остальную */
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
   gap: var(--space-6) var(--space-7);
   align-items: start;
 }

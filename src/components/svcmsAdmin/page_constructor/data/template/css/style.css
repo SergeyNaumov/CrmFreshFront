@@ -5521,6 +5521,10 @@ textarea.form-control { height: auto; min-height: 110px; resize: vertical; }
    контент тянется на всю ширину .container. */
 .custom-page--full { max-width: none; }
 
+/* Тот же режим для текстовой страницы в режиме блоков
+   (page/text_page.html: .container без max-width). */
+.container--full { max-width: none; }
+
 .custom-page .h2,
 .custom-page .h3,
 .custom-page .h4 {

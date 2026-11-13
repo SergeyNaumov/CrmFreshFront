@@ -832,42 +832,6 @@
         "график"
       ]
     },
-    "h1": {
-      "title": "Заголовок H1",
-      "group": "Контент",
-      "partial": "block/h1.html",
-      "status": "planned",
-      "check": "strict",
-      "contract_classes": [
-        "section-title"
-      ],
-      "default_variant": "h1",
-      "variants": {
-        "h1": {
-          "title": "H1 из константы",
-          "params": [
-            {
-              "name": "note",
-              "label": "Подсказка",
-              "kind": "text",
-              "default": "Текст берётся из константы main_h1"
-            }
-          ]
-        }
-      },
-      "shared_params": {},
-      "items_shared": {},
-      "keywords": [
-        "h1",
-        "заголовок",
-        "заголовок страницы",
-        "главная",
-        "title"
-      ],
-      "data": false,
-      "items_are_data": false,
-      "views": true
-    },
     "slider": {
       "title": "Слайдер",
       "group": "Медиа",
@@ -3611,18 +3575,6 @@
               "default": false
             }
           ]
-        },
-        "gv-quick": {
-          "title": "Быстрая карта",
-          "params_ref": "pd_common",
-          "params": [
-            {
-              "name": "one_click",
-              "label": "Кнопка «Заказать в 1 клик»",
-              "kind": "bool",
-              "default": false
-            }
-          ]
         }
       },
       "shared_params": {
@@ -3650,33 +3602,6 @@
           {
             "name": "showSpecs",
             "label": "Характеристики",
-            "kind": "bool",
-            "default": true
-          },
-          {
-            "name": "showQuickSpecs",
-            "label": "Краткие характеристики в карте",
-            "kind": "bool",
-            "default": true
-          },
-          {
-            "name": "quickSpecsCount",
-            "label": "Сколько характеристик в карте",
-            "kind": "number",
-            "default": 5,
-            "min": 2,
-            "max": 8,
-            "step": 1
-          },
-          {
-            "name": "usps",
-            "label": "Преимущества (доставка/гарантия/возврат)",
-            "kind": "bool",
-            "default": true
-          },
-          {
-            "name": "stickyInfo",
-            "label": "Липкая карта покупки (десктоп)",
             "kind": "bool",
             "default": true
           }
@@ -10400,6 +10325,13 @@
               "kind": "bool",
               "default": false,
               "hint": "Заголовок страницы (H1) и хлебные крошки выводит этот блок"
+            },
+            {
+              "name": "show_title",
+              "label": "Показывать заголовок",
+              "kind": "bool",
+              "default": false,
+              "hint": "Дублировать заголовок (H2) внутри блока, когда включён «Блок страницы» (H1 печатает шапку секции)"
             }
           ],
           "items": {
