@@ -39,6 +39,12 @@ public/page_constructor/  ГЕНЕРИРУЕТСЯ `npm run constructor:pack` (�
 - Блоки, чей контент лежит в самих `items` (движок рендерит их из `block.items`): `faq`, `history_timeline`, `org_chart`, `routes`, `marquee`, `tabs`, `tags`, `catalog_projects`, `slider`. У них нет флагов `data` и `items_are_data` → в редакторе виден список «Элементы (N)» с полями элемента, а items выгружаются в JSON. У остальных типов контент берётся из переменной движка, их `items` — только демо-строки для превью.
 - Хранится в `domain_page.blocks`; шапка/подвал — отдельно на домен (`domain_constructor.header_blocks/footer_blocks`).
 - Локальный черновик редактора — `localStorage['svcms.page_constructor.v1']`; это не сохранение на сервере.
+- **Зарезервированные params:** `tb_admin` (bool, галка «Администрировать
+  текстовый блок в /manager» — типы `about`/`contact_form`/`text`) и `tb_id`
+  (скрытый стабильный id экземпляра, проставляет бэкенд при `page/save`).
+  Пара — ключ записи сервиса «Текстовые блоки» (`ds_text_block`, синхронизация
+  — `lib/svcmsmanager/text_blocks.py` в CrmFreshBackend). `compactParams`
+  их не трогает (значения непустые).
 
 ## Схема: не читать файлы, спрашивать CLI
 
@@ -141,7 +147,8 @@ PC.buildPreviewDoc(markup, t)  документ iframe (preview.js:122)
 - В `map.js` у `header` нет своих `css/header-search.css` и поиска — они в `commonJs`/`cssBase` для всех страниц.
 - Типы без записи в `map.js` молча рендерятся как `static` без своих css/js — сейчас это `about`, `page_contacts`.
 - `map.js` содержит дубли ключей (`photo_gallery`, `brands_grid`, `tabs`, `history_timeline`, `org_chart`, `reports`) — побеждает последний.
-- `fill`/`anim`/`bleed` живут рядом с `params`, не внутри; `compactParams` выкидывает `null`/`''`.
+- `fill`/`anim`/`bleed` живут рядом с `params`, не внутри; `compactParams` выкидывает `null`/`''` (но не `false` — `tb_admin:false` сохраняется в JSON, это норма).
+- `hint` параметра рендерится под полем (`.pcb-row__hint`, BlockEditor) — пиши его осмысленно; раньше (до 2026-11-13) не выводился вовсе.
 - `public/page_constructor/**` и `data/schema.js` генерируемые/автогенер — ручная правка перетирается `constructor:pack` или генератором.
 - `POST /page/save` ждёт `blocks` строкой; структура шапки/подвала — объектами.
 

@@ -47,6 +47,12 @@ types.<id> = {
 `kind` параметра: `text` · `textarea` · `number` · `select` (`options:[{value,label}]`) · `bool` · `image`.
 `itemFields` и `sampleItems` разрешаются так же, как в движке: `items.fields` → `items_shared.fields`.
 
+Зарезервированные params (не добавлять свои с такими именами): `tb_admin`
+(bool — галка «Администрировать текстовый блок в /manager», сейчас у
+`about`/`contact_form`/`text`) и `tb_id` (тех-id экземпляра, ставит бэкенд;
+в schema не объявляется). Сервис «Текстовые блоки» — CrmFreshBackend
+`lib/svcmsmanager/text_blocks.py`.
+
 Флаги, которые меняют поведение движка:
 
 | Флаг | Смысл |
