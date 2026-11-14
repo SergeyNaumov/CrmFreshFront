@@ -1,4 +1,4 @@
-import { cpSync, rmSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, rmSync, mkdirSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, extname, join, relative } from 'node:path'
 
@@ -12,6 +12,17 @@ const base = resolve(here, '../src/components/svcmsAdmin/page_constructor/data')
 const tplHome = process.env.SVCMS_TEMPLATE_HOME ||
   resolve(process.env.HOME || '~', 'projects/svcms-templates/templates/t1')
 const tplSrc = resolve(base, 'template')
+
+// Preflight: без источника зеркало НЕ удаляем (иначе pack на машине без
+// svcms-templates уничтожает рабочее зеркало и сборка падает).
+if (!existsSync(tplHome)) {
+  if (existsSync(tplSrc)) {
+    console.warn(`[pack] источник не найден (${tplHome}) — использую существующее зеркало`)
+    process.exit(0)
+  }
+  console.error(`[pack] нет ни источника (${tplHome}), ни зеркала (${tplSrc})`)
+  process.exit(1)
+}
 rmSync(tplSrc, { recursive: true, force: true })
 mkdirSync(tplSrc, { recursive: true })
 for (const sub of ['css', 'js', 'images']) {

@@ -115,8 +115,8 @@ export default {
            route(){ return this.$route },
            isBlank(){ return this.$route.meta && this.$route.meta.blank === true },
            // «Перейти на сайт» только если бэк отдал реальный URL сайта
-           // (не пустышка http:// и не сама админка — у svcms.admin host
-           // совпадает с origin).
+           // (не пустышка http:// и не сама админка — у тенанта админки
+           // host может совпадать с origin).
            site_link(){
              const s = this.site || ''
              if (!s || /^https?:\/\/$/.test(s) || s === location.origin) return ''

@@ -5,18 +5,27 @@ import path from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 
-const bases = {
-  default: '/',
-  trade: '/CrmFresh/',
-  svcms: '/manager/',
+// Реестр режимов сборки (тенанты): base + возможности.
+// pageConstructor — зеркало шаблона конструктора нужно только mode svcms.
+const modes = {
+  default: { base: '/' },
+  trade: { base: '/CrmFresh/' },
+  svcms: { base: '/manager/', pageConstructor: true },
   // svcms.admin — тенант svcmsadmin: base '/', но без DS-конструктора
   // (см. router/ и AGENTS.md «Тенанты и изоляция»).
-  svcmsadmin: '/',
+  svcmsadmin: { base: '/' },
 }
+const bases = Object.fromEntries(Object.entries(modes).map(([k, v]) => [k, v.base]))
 
-const preserveDistConfigure = () => {
+const preserveDistConfigure = (mode) => {
   let saved = null
   let dest = ''
+  // Явный конфиг тенанта для готовых режимов (у остальных — наследуем
+  //  previous dist, как раньше: для default/trade своих конфигов нет).
+  const explicit = {
+    svcms: 'build/config/svcmsmanager/configure.js',
+    svcmsadmin: 'build/config/svcmsadmin/configure.js',
+  }[mode]
   return {
     name: 'preserve-dist-configure',
     apply: 'build',
@@ -29,6 +38,13 @@ const preserveDistConfigure = () => {
       }
     },
     closeBundle() {
+      if (explicit) {
+        const src = path.resolve(process.cwd(), explicit)
+        if (fs.existsSync(src)) {
+          fs.copyFileSync(src, dest)
+          return
+        }
+      }
       if (saved !== null && dest) fs.writeFileSync(dest, saved)
     },
   }
@@ -37,26 +53,31 @@ const preserveDistConfigure = () => {
 // Зеркало шаблона конструктора (public/page_constructor, 25 МБ) нужно только
 // тенанту svcms-manager: в чужих сборках оно всё равно не используется,
 // но копировалось бы в каждый dist — вырезаем.
-const dropPageConstructorForOtherTenants = (mode) => ({
-  name: 'drop-page-constructor-for-other-tenants',
-  apply: 'build',
-  closeBundle() {
-    if (mode === 'svcms') return
-    const dir = path.resolve(process.cwd(), 'dist/page_constructor')
-    try {
-      fs.rmSync(dir, { recursive: true, force: true })
-    } catch (e) {
-      /* нет каталога — не страшно */
-    }
-  },
-})
+const dropPageConstructorForOtherTenants = (mode) => {
+  let dir = ''
+  return {
+    name: 'drop-page-constructor-for-other-tenants',
+    apply: 'build',
+    configResolved(config) {
+      dir = path.resolve(config.root, config.build.outDir, 'page_constructor')
+    },
+    closeBundle() {
+      if (modes[mode] && modes[mode].pageConstructor) return
+      try {
+        fs.rmSync(dir, { recursive: true, force: true })
+      } catch (e) {
+        /* нет каталога — не страшно */
+      }
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => ({
   base: bases[mode] || '/',
   plugins: [
     vue(),
     vuetify({ autoImport: true }),
-    preserveDistConfigure(),
+    preserveDistConfigure(mode),
     dropPageConstructorForOtherTenants(mode),
   ],
   resolve: {

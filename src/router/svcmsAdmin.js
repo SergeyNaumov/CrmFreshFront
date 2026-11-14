@@ -1,8 +1,14 @@
 // Роуты тенанта svcms.admin (mode 'svcmsadmin'): создание проекта,
 // перенос настроек домена. Подключаются в router/index.js по MODE.
 
+import { tenantMenuLinks } from './menu_links.js'
+
 const CreateProject = () => import('../components/svcmsAdmin/CreateProject.vue')
 const DomainSync = () => import('../components/svcmsAdmin/DomainSync.vue')
+
+// Пункты меню тенанта (в общем LeftMenu их не знают)
+tenantMenuLinks['svcmsadmin-createproject'] = '/vue/svcmsadmin-createproject'
+tenantMenuLinks['svcmsadmin-domainsync'] = '/vue/svcmsadmin-domainsync'
 
 const shellProps = (route) => ({ params: { config: route.params.config, base: route.params.base || [] } })
 const blankProps = (route) => ({

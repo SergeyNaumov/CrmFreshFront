@@ -34,6 +34,7 @@
 <script>
 import left_menu_item from './components/left_menu_item';
 import { toRouterPath } from './router';
+import { tenantMenuLinks } from './router/menu_links.js';
 export default{
     components:{
       'left_menu_item':left_menu_item
@@ -52,7 +53,7 @@ export default{
                 response=>{
                   let D=response.data;
                   if(D.success){
-                      // реальный URL: базовый префикс сборки (/manager/), т.к. без него это уже сайт
+                      // реальный URL: базовый префикс сборки, т.к. без него это уже сайт
                       location.href=(window.BaseUrl||'/')+'login'
                   }
                 }
@@ -71,7 +72,7 @@ export default{
 
             let link = this.get_link(item);
             if(!link) return;
-            // get_link отдаёт полный URL с базой сборки (/manager/), а vue-router
+            // get_link отдаёт полный URL с базой сборки, а vue-router
             // сам добавляет base -> перед push срезаем базу, иначе двойной префикс.
             link = toRouterPath(link);
 
@@ -85,7 +86,7 @@ export default{
         },
         get_link(item){
             let params={};
-            let UrlPrefix=(window.BaseUrl||'/').replace(/\/$/,'') // '' локально, '/manager' на проде
+            let UrlPrefix=(window.BaseUrl||'/').replace(/\/$/,'') // '' локально, базовый префикс тенанта на проде
             
             if(item.params)
                 params=item.params;
@@ -117,14 +118,9 @@ export default{
                   return UrlPrefix+'/vue/table/'+params.config
                 if(item.value=='filenavigator')
                   return UrlPrefix+'/vue/filenavigator/'+params.config
-                if(item.value=='svcmsadmin-createproject')
-                  return UrlPrefix+'/vue/svcmsadmin-createproject'
-                if(item.value=='svcmsadmin-domainsync')
-                  return UrlPrefix+'/vue/svcmsadmin-domainsync'
-                if(item.value=='ds-data')
-                  return UrlPrefix+'/vue/ds-data'
-                if(item.value=='ds-api')
-                  return UrlPrefix+'/vue/ds-api'
+                // тенантские пункты (создание проекта, перенос данных, API)
+                if(tenantMenuLinks[item.value])
+                  return UrlPrefix+tenantMenuLinks[item.value]
             }
             if(item.type=='src'){
               return UrlPrefix+'/src:'+item.value

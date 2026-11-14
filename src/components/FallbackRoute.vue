@@ -1,5 +1,5 @@
 <template>
-  <iframe v-if="src" class="src-iframe" :src="src"></iframe>
+  <iframe v-if="src" class="src-iframe" :src="src" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
 </template>
 <script>
 // Неизвестные пути: /src:<url> -> iframe внутри shell; иначе -> на главную.
@@ -8,7 +8,9 @@ export default {
   computed: {
     src() {
       const m = this.$route.fullPath.match(/^\/src:(.*)$/)
-      return m ? m[1] : ''
+      const u = m ? m[1] : ''
+      // только http(s): javascript:/data:/file: в iframe не пускаем
+      return /^https?:\/\//i.test(u) ? u : ''
     },
   },
   created() {

@@ -205,6 +205,7 @@
               class="pc-frame"
               data-pc-frame="aside"
               :srcdoc="previewSrc"
+              sandbox="allow-scripts"
               @load="onFrameLoad"
               title="Предпросмотр блока"
             ></iframe>
@@ -266,7 +267,7 @@
           <button type="button" class="pc-modal__close" @click="closeBlockPreview" aria-label="Закрыть">✕</button>
         </div>
         <div class="pc-modal__body">
-          <iframe class="pc-frame pc-frame--modal" data-pc-frame="modal" :srcdoc="modalSrc" @load="onFrameLoad" title="Предпросмотр блока"></iframe>
+          <iframe class="pc-frame pc-frame--modal" data-pc-frame="modal" :srcdoc="modalSrc" sandbox="allow-scripts" @load="onFrameLoad" title="Предпросмотр блока"></iframe>
         </div>
       </div>
     </div>
@@ -278,7 +279,7 @@
           <button type="button" class="pc-modal__close" @click="closePagePreview" aria-label="Закрыть">✕</button>
         </div>
         <div class="pc-modal__body">
-          <iframe class="pc-frame pc-frame--modal" data-pc-frame="page" :srcdoc="pageSrc" @load="onFrameLoad" title="Предпросмотр страницы"></iframe>
+          <iframe class="pc-frame pc-frame--modal" data-pc-frame="page" :srcdoc="pageSrc" sandbox="allow-scripts" @load="onFrameLoad" title="Предпросмотр страницы"></iframe>
         </div>
       </div>
     </div>

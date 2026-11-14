@@ -11,3 +11,9 @@ public/files
 public/page_constructor/template
 public/page_constructor/js/data
 
+
+# Зеркало шаблона конструктора — генерируется constructor:pack (25 МБ)
+src/components/svcmsAdmin/page_constructor/data/template/
+
+# Артефакты сборки целиком (частичные правила выше — легаси)
+dist/

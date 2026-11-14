@@ -52,7 +52,7 @@
                 :style="gallery_style"
                 :list="list"
                 item-key="id"
-                :group="{ name: 'ds-tree', pull: true, put: true }"
+                :group="{ name: 'admin-tree', pull: true, put: true }"
                 ghost-class="gallery_ghost"
                 :disabled="!form.sort"
                 :move="on_drag_move"
@@ -94,7 +94,7 @@
                 :renew="renew"
                 :list="list"
                 item-key="id"
-                :group="{ name: 'ds-tree', pull: true, put: true }"
+                :group="{ name: 'admin-tree', pull: true, put: true }"
                 :move="on_drag_move"
                 @start="move_start" @end="move_end"                
             >   

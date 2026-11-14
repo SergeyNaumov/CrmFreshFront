@@ -130,6 +130,7 @@
               v-if="list_preview_src"
               class="pc_preview__frame"
               :srcdoc="list_preview_src"
+              sandbox="allow-scripts"
               title="Превью страницы"
             />
             <div v-else class="pc_preview__empty">Выберите страницу в таблице справа</div>

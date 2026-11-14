@@ -1,5 +1,5 @@
 <template>
-  <iframe class="theme_preview_frame" :srcdoc="doc"></iframe>
+  <iframe class="theme_preview_frame" :srcdoc="doc" sandbox="allow-scripts"></iframe>
 </template>
 <script>
 import { SHOWCASE_CSS, SHOWCASE_HTML } from './theme_defs'

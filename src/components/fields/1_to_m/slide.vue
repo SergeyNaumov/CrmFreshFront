@@ -322,7 +322,13 @@ export default {
             if(h.slide_code && values[name+'_slide']!==undefined && values[name+'_slide']!==null)
                 return values[name+'_slide'];
             let value=values[name];
-            if(type=='text' || type=='textarea' || type=='wysiwyg' || type=='codelist'){
+            if(type=='text' || type=='textarea' || type=='codelist'){
+                // значения публичных форм (заявки/заказы) — экранируем:
+                // рендер идёт через v-html
+                return this.esc_html(value)
+            }
+            if(type=='wysiwyg'){
+                // wysiwyg — намеренный HTML (контент админки)
                 return value
             }
             else if(type=='checkbox' || type=='switch'){
@@ -434,11 +440,16 @@ export default {
         },
         // --- view_type: order ---
         num(x){ return parseInt(x) || 0 },
+        esc_html(v){
+            const map={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
+            return String(v==null?'':v).replace(/[&<>"']/g, c=>map[c])
+        },
         money(x){ return this.num(x).toLocaleString('ru-RU') + ' ' + (this.field.currency || '₽') },
-        // Ссылка на карточку товара: конфиг тенанта (child_link_config),
-        // фолбэк — ds_good (текущее поведение DS-заказа).
+        // Ссылка на карточку товара — только при явном child_link_config
+        // в конфиге поля (дефолта с именем сущности тенанта здесь нет).
         good_link(v){
-            const cfg=this.field.child_link_config || 'ds_good'
+            const cfg=this.field.child_link_config
+            if(!cfg) return ''
             return BaseUrl + 'edit_form/' + cfg + '/' + v.good_id
         },
         has_child(name){ return (this.cur_fields || []).some(f => f.name === name) },

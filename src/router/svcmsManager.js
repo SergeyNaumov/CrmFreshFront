@@ -2,9 +2,15 @@
 // перенос данных, API проекта. Подключаются в router/index.js по MODE —
 // у остальных тенантов этих роутов (и чанков) нет.
 
+import { tenantMenuLinks } from './menu_links.js'
+
 const PageConstructor = () => import('../components/svcmsAdmin/PageConstructor.vue')
 const ProjectDataTransfer = () => import('../components/svcmsManager/ProjectDataTransfer.vue')
 const ProjectApi = () => import('../components/svcmsManager/ProjectApi.vue')
+
+// Пункты меню тенанта (в общем LeftMenu их не знают)
+tenantMenuLinks['ds-data'] = '/vue/ds-data'
+tenantMenuLinks['ds-api'] = '/vue/ds-api'
 
 const shellProps = (route) => ({ params: { config: route.params.config, base: route.params.base || [] } })
 const blankProps = (route) => ({

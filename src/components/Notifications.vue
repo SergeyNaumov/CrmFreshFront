@@ -29,7 +29,9 @@
                             <div><b>Кому:</b> {{ message.to_addr }}</div>
                             <div><b>Тема:</b> {{ message.subject }}</div>
                             <hr>
-                            <div v-html="message.message"></div>
+                            <!-- Тело письма — от публичных форм сайта: как текст,
+                                 v-html давал stored-XSS в админке -->
+                            <div class="msg-body">{{ message.message }}</div>
                         </v-card-text>
 
                     </v-card>
