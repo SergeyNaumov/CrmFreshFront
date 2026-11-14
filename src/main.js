@@ -169,6 +169,15 @@ app.component('draggable', draggable)
 
 dynamic_component_loader(app)
 
+// Тенант-специфика полей — по режиму сборки (чанки чужих тенантов не грузим):
+// svcms-manager (field-page_blocks) и svcms.admin (project_*/domain_sync).
+if (import.meta.env.MODE === 'svcms') {
+  import('./components/svcmsManager/index.js').then(m => m.registerSvcmsManagerFields(app))
+}
+if (import.meta.env.MODE === 'svcmsadmin') {
+  import('./components/svcmsAdmin/index.js').then(m => m.registerSvcmsAdminFields(app))
+}
+
 import field_access from './components/fields/field_access'
 app.mixin(field_access)
 

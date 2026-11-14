@@ -5,16 +5,15 @@
   "type": "module",
   "scripts": {
     "constructor:pack": "node scripts/constructor-pack.mjs",
-    "predev": "npm run constructor:pack",
-    "preserve": "npm run constructor:pack",
-    "prebuild": "npm run constructor:pack",
-    "prebuild_trade": "npm run constructor:pack",
-    "prebuild_svcms": "npm run constructor:pack",
+    "pack:svcms": "npm run constructor:pack",
     "dev": "vite",
+    "dev:svcms": "npm run constructor:pack && vite",
     "serve": "vite --host 0.0.0.0 --port 8081",
     "build": "vite build --mode default",
+    "build_svcmsadmin": "vite build --mode svcmsadmin",
     "build_trade": "vite build --mode trade",
     "build_svcms": "vite build --mode svcms",
+    "prebuild_svcms": "npm run constructor:pack",
     "preview": "vite preview"
   },
   "dependencies": {

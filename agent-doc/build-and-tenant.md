@@ -10,10 +10,12 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 | Script | Command | base |
 |---|---|---|
 | `dev` | `vite` (port 8081, host 0.0.0.0) | `/` |
+| `dev:svcms` | `constructor:pack` + `vite` | `/` |
 | `serve` | `vite --host 0.0.0.0 --port 8081` | `/` |
 | `build` | `vite build --mode default` | `/` |
 | `build_trade` | `vite build --mode trade` | `/CrmFresh/` |
-| `build_svcms` | `vite build --mode svcms` | `/manager/` |
+| `build_svcms` | `vite build --mode svcms` (+`prebuild_svcms`: pack) | `/manager/` |
+| `build_svcmsadmin` | `vite build --mode svcmsadmin` (без пака) | `/` |
 | `preview` | `vite preview` | — |
 
 `base` per mode is set in `vite.config.js` (`bases`); previously `VUE_CLI_SERVICE_CONFIG_PATH=... vue-cli-service`. Also: `public/` copied as is (`configure.js`, `dist/`, favicon); `index.html` in the repo root, `/...` auto-prefixed with `base` (verified for all 3 modes); `BaseUrl = import.meta.env.BASE_URL` set in `src/main.js`; output via `build.rollupOptions.output` (`js/[name].js`, `css/*`, `fonts/*`); alias `@` → `src`, `vue` → `vue/dist/vue.esm-bundler.js` (runtime compiler for server `eval`).
@@ -26,8 +28,9 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 
 | Script | npm command |
 |---|---|
-| `adminbot.assist-ant.su`, `dostavka`, `fas`, `ls_rental`, `svcms.admin` | `npm run build` |
+| `adminbot.assist-ant.su`, `dostavka`, `fas`, `ls_rental` | `npm run build` |
 | `trade` | `npm run build_trade` |
+| `svcms.admin` | `npm run build_svcmsadmin` |
 | `assyst-ant.manager`, `beyeezy.manager`, `crimea.manager`, `svcms.manager`, `translab.manager` | `npm run build_svcms` |
 
 ### `./build/svcms.admin` vs `./build/svcms.manager` — админка и менеджер собираются по-разному
@@ -88,10 +91,16 @@ Output **must** land in `dist/js`, `dist/css`, `dist/fonts` + `dist/index.html` 
 
 | Тенант | vite mode / base | Компоненты | Роуты фронта | Бэкенд |
 |---|---|---|---|---|
-| svcms-manager (CRM) | `svcms` / `/manager/` | `src/components/svcmsManager/` | `/vue/ds-*`, `/vue/page-constructor/*` | `routes/svcms/`, `lib/svcmsmanager/`, `configs/svcmsmanager/` (CrmFreshBackend) |
-| svcms.admin | default / `/` | `src/components/svcmsAdmin/` | `/vue/svcmsadmin-*` | `routes/svcmsadmin/` |
+| svcms-manager (CRM) | `svcms` / `/manager/` | `src/components/svcmsManager/` | `router/svcmsManager.js` (`/vue/ds-*`, `/vue/page-constructor/*`) | `routes/svcms/`, `lib/svcmsmanager/`, `configs/svcmsmanager/` (CrmFreshBackend) |
+| svcms.admin | `svcmsadmin` / `/` | `src/components/svcmsAdmin/` | `router/svcmsAdmin.js` (`/vue/svcmsadmin-*`) | `routes/svcmsadmin/` |
 | trade | `trade` / `/CrmFresh/` | (свои папки) | — | `routes/`, `config_trade.py` |
 | прочие manager-варианты | `svcms` / `/manager/` | — | — | свои `config_*.py` |
+
+Тенант-роуты подключаются в `router/index.js` по `import.meta.env.MODE`
+(у trade/default — их нет: ни URL, ни чанков). Тенантские поля
+(`page_blocks`, `project_*`, `domain_sync`) регистрируются в
+`components/<Tenant>/index.js` по mode; общий `FormBlock` ищет их в реестре
+`components/EditForm/field_types.js` (`tenantFieldTypes`).
 
 Правило: общие `EditForm`, `fields/`, `LeftMenu`, `dynamic_component_loader.js`
 — тенант-нейтральны; специфику — через конфиг (`window.config.*`, флаги в

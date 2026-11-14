@@ -24,8 +24,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # .../build
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"                          # CrmFreshFront
 cd "$ROOT"
 
-echo "▶ сборка: npm run build (vite build --mode default)"
-npm run build
+echo "▶ сборка: npm run build_svcmsadmin (vite build --mode svcmsadmin)"
+npm run build_svcmsadmin
 
 # env-специфичный configure.js именно для svcmsadmin (в public/ он dev-овый)
 CONF="$SCRIPT_DIR/config/svcmsadmin/configure.js"

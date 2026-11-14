@@ -9,6 +9,9 @@ const bases = {
   default: '/',
   trade: '/CrmFresh/',
   svcms: '/manager/',
+  // svcms.admin — тенант svcmsadmin: base '/', но без DS-конструктора
+  // (см. router/ и AGENTS.md «Тенанты и изоляция»).
+  svcmsadmin: '/',
 }
 
 const preserveDistConfigure = () => {
@@ -31,12 +34,30 @@ const preserveDistConfigure = () => {
   }
 }
 
+// Зеркало шаблона конструктора (public/page_constructor, 25 МБ) нужно только
+// тенанту svcms-manager: в чужих сборках оно всё равно не используется,
+// но копировалось бы в каждый dist — вырезаем.
+const dropPageConstructorForOtherTenants = (mode) => ({
+  name: 'drop-page-constructor-for-other-tenants',
+  apply: 'build',
+  closeBundle() {
+    if (mode === 'svcms') return
+    const dir = path.resolve(process.cwd(), 'dist/page_constructor')
+    try {
+      fs.rmSync(dir, { recursive: true, force: true })
+    } catch (e) {
+      /* нет каталога — не страшно */
+    }
+  },
+})
+
 export default defineConfig(({ mode }) => ({
   base: bases[mode] || '/',
   plugins: [
     vue(),
     vuetify({ autoImport: true }),
     preserveDistConfigure(),
+    dropPageConstructorForOtherTenants(mode),
   ],
   resolve: {
     alias: {

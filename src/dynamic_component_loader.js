@@ -21,8 +21,8 @@ export const dynamic_component_loader = (app) => {
 	// инструмент статистики
 	app.component('stat-tool', defineAsyncComponent(() => import('./components/StatTool/StatTool.vue')));
 
-	// Стартовая страница клиентской админки svcmsmanager (main_page_components)
-	app.component('svcms-manager-start', defineAsyncComponent(() => import('./components/svcmsManager/StartPage.vue')));
+	// NB: 'svcms-manager-start' (стартовая страница svcmsmanager) — тенантская,
+	// регистрируется в components/svcmsManager/index.js.
 
 	app.component('field-select', defineAsyncComponent(() => import('./components/fields/select.vue')));
 	app.component('field-1_to_m', defineAsyncComponent(() => import('./components/fields/1_to_m.vue')));
@@ -40,15 +40,12 @@ export const dynamic_component_loader = (app) => {
 	app.component('field-table', defineAsyncComponent(() => import('./components/fields/table.vue')));
 	app.component('field-time_table', defineAsyncComponent(() => import('./components/fields/time_table.vue')));
 	app.component('field-wysiwyg', defineAsyncComponent(() => import('./components/fields/wysiwyg.vue')));
-	app.component('field-page_blocks', defineAsyncComponent(() => import('./components/fields/page_blocks.vue')));
+	// NB: field-page_blocks — тенант-специфика svcmsManager
+	// (регистрируется в components/svcmsManager/index.js).
 	app.component('field-component', defineAsyncComponent(() => import('./components/fields/component.vue')));
 
-	// Поля-приложения админ-панели svcms (группа svcmsAdmin)
-	app.component('field-project_sitemap', defineAsyncComponent(() => import('./components/svcmsAdmin/ProjectSitemap.vue')));
-	app.component('field-project_export', defineAsyncComponent(() => import('./components/svcmsAdmin/ProjectExport.vue')));
-	app.component('field-project_clone', defineAsyncComponent(() => import('./components/svcmsAdmin/ProjectClone.vue')));
-	app.component('field-project_struct', defineAsyncComponent(() => import('./components/svcmsAdmin/ProjectCreateStruct.vue')));
-	app.component('field-domain_sync', defineAsyncComponent(() => import('./components/svcmsAdmin/DomainSync.vue')));
+	// NB: поля-приложения svcmsAdmin (project_*, domain_sync) — тенант-специфика,
+	// регистрируются в components/svcmsAdmin/index.js (по mode 'svcmsadmin').
 
 	// Фильтры:
 	app.component('filter-text', defineAsyncComponent(() => import('./components/AdminTable/filters/text.vue')));

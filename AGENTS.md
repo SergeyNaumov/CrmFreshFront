@@ -6,11 +6,17 @@ Branch `main` = Vue 2 / Vuetify 2 / Vue CLI; `vue3` = Vue 3 / Vuetify 3 / Vite (
 
 ```shell
 npm install
-npm run dev          # Vite, 0.0.0.0:8081
-npm run build        # mode default, base /
-npm run build_trade  # mode trade,   base /CrmFresh/
-npm run build_svcms  # mode svcms,   base /manager/
+npm run dev          # Vite, 0.0.0.0:8081 (без пака шаблона)
+npm run dev:svcms    # dev + constructor:pack (для конструктора страниц)
+npm run build         # mode default,  base /            (adminbot/dostavka/fas/ls_rental)
+npm run build_trade   # mode trade,    base /CrmFresh/
+npm run build_svcms   # mode svcms,    base /manager/    (+ prebuild_svcms: constructor:pack)
+npm run build_svcmsadmin  # mode svcmsadmin, base /     (svcms.admin; без пака)
 ```
+
+`constructor:pack` (зеркало шаблона конструктора, 25 МБ) запускается **только**
+в mode `svcms` (`prebuild_svcms`, `dev:svcms`) — остальным тенантам зеркало не
+нужно и в их `dist` не попадает (плагин в `vite.config.js`).
 
 Деплой — **только скриптами** `build/`: `./build/svcms.admin` (админка, mode default)
 или `./build/svcms.manager` (svcms-manager, mode svcms) — в зависимости от того, что

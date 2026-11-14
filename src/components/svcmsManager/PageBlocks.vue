@@ -17,7 +17,7 @@
 //   mode=text   — обычный wysiwyg (HTML);
 //   mode=blocks — JSON конверта svcms.page_blocks (только блоки type=text).
 // В blocks-режиме переиспользуется BlockEditor конструктора страниц.
-import FieldWysiwyg from './wysiwyg.vue'
+import FieldWysiwyg from '../fields/wysiwyg.vue'
 import BlockEditor from '../svcmsAdmin/page_constructor/editor/BlockEditor.vue'
 
 const EMPTY = { schema: 'svcms.page_blocks', version: 2, blocks: [] }

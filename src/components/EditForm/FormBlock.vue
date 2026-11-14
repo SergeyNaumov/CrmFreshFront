@@ -83,6 +83,7 @@
 
 <script>
 import FieldPassword from '../fields/password';
+import { tenantFieldTypes } from './field_types.js';
 
    export default {
       components:{
@@ -153,29 +154,22 @@ import FieldPassword from '../fields/password';
                 case 'daymon':
                 case 'font-awesome':
                 case 'wysiwyg':
-                case 'page_blocks':
                 case 'password':
                 case 'code':
                 case 'codelist':
                 case 'accordion':
                 case 'memo':
                 case '1_to_m':
-                case 'file':  
+                case 'file':
                 case 'docpack':
                 case 'in_ext_url':
                 case 'time_table':
                     res='field-'+field_type; break;
-                case 'project_sitemap':
-                    res='field-project_sitemap'; break;
-                case 'project_export':
-                    res='field-project_export'; break;
-                case 'project_clone':
-                    res='field-project_clone'; break;
-                case 'project_struct':
-                    res='field-project_struct'; break;
-                case 'domain_sync':
-                    res='field-domain_sync'; break;
+                // NB: page_blocks и project_*/domain_sync — тенантские типы,
+                // живут в реестре tenantFieldTypes (components/<Tenant>/index.js).
           };
+          if(!res && tenantFieldTypes[field_type])
+            res=tenantFieldTypes[field_type];
 
           return res;
         },
