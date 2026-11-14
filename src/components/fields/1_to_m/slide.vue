@@ -199,7 +199,8 @@ export default {
             list:[], 
             cur_fields:[],
             cur_refresh:0,
-            order_sync_timer:null // debounce пересчёта суммы заказа
+            order_sync_timer:null, // debounce пересчёта суммы заказа
+            backend_total:null    // итог заказа с бэка (recalc_total) — приоритетнее JS
         }
     },
     watch:{
@@ -234,8 +235,11 @@ export default {
         make_delete(){  
             return !this.form.read_only && this.field.make_delete && (!this.field.read_only || this.field.make_delete)
         },
-        // Итог по составу заказа (для view_type: order)
+        // Итог по составу заказа (для view_type: order): приоритет —
+        // пересчёт бэка (recalc_total, total_sum_expr в конфиге тенанта),
+        // фолбэк — локальный подсчёт price*cnt.
         order_total(){
+            if(this.backend_total != null) return this.backend_total
             let s=0
             for(const v of (this.values || []))
                 s += this.num(v.price) * this.num(v.cnt)
@@ -430,8 +434,13 @@ export default {
         },
         // --- view_type: order ---
         num(x){ return parseInt(x) || 0 },
-        money(x){ return this.num(x).toLocaleString('ru-RU') + ' ₽' },
-        good_link(v){ return BaseUrl + 'edit_form/ds_good/' + v.good_id },
+        money(x){ return this.num(x).toLocaleString('ru-RU') + ' ' + (this.field.currency || '₽') },
+        // Ссылка на карточку товара: конфиг тенанта (child_link_config),
+        // фолбэк — ds_good (текущее поведение DS-заказа).
+        good_link(v){
+            const cfg=this.field.child_link_config || 'ds_good'
+            return BaseUrl + 'edit_form/' + cfg + '/' + v.good_id
+        },
         has_child(name){ return (this.cur_fields || []).some(f => f.name === name) },
         // Пересчёт total_sum на бэке после правок состава (debounce).
         sync_order_total(){
@@ -439,6 +448,10 @@ export default {
             clearTimeout(this.order_sync_timer)
             this.order_sync_timer = setTimeout(()=>{
                 this.$http.post(BackendBase + '/recalc_total/' + this.form.config + '/' + this.form.id, {})
+                    .then(r=>{
+                        if(r.data && r.data.total_sum != null)
+                            this.backend_total=parseInt(r.data.total_sum) || 0
+                    })
                     .catch(()=>{})
             }, 400)
         },
