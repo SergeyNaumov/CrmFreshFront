@@ -32,7 +32,9 @@ RULES.md                     этот файл
 `pc-schema`, `pc-block`, `pc-preview`, `pc-editor`, `pc-theme`).
 
 `public/page_constructor/template/` — **генерируется** из `data/template/` скриптом
-`npm run constructor:pack` (запускается автоматически перед `dev/serve/build*`).
+`npm run constructor:pack` (в сборке запускается автоматически только у тенанта
+`svcmsadmin`: `prebuild_svcmsadmin` и `dev:svcmsadmin`; в `dist` зеркало попадает
+лишь по манифесту — плагин `tenant-assets`).
 Туда же `data/demo/*.js` копируются в `public/page_constructor/js/data/` — их
 подгружает превью по `data-url` (демо-данные слайдера/каталога/товаров/новостей).
 `PAGE_CONSTRUCTOR_CONFIG.dataBase` указывает на этот каталог (иначе `data-url`
@@ -85,7 +87,8 @@ RULES.md                     этот файл
 
 Хост держит URL синхронным с состоянием (`apply_route`/`read_route`/`on_route_change`,
 `?preview=<id>`, `?theme=<axis>`); повторный вход по URL открывает нужную страницу,
-`/block/<n>` — раскрытый блок. Наборы маршрутов в `src/router/index.js`:
+`/block/<n>` — раскрытый блок. Наборы маршрутов — фича `ds-constructor`
+(`src/features/ds-constructor/index.js`, подключается только тенантом `svcmsadmin`):
 `/vue/page-constructor/:domain_id/…` (в shell) и `/page-constructor/:domain_id/…`
 (blank), где `…` = `` | `:view(page|structure)` | `page/:page_id` |
 `page/:page_id/block/:block_id` | `theme/:axis(color|style|layout|font)`.

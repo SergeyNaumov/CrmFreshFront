@@ -10,15 +10,50 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 | Script | Command | base |
 |---|---|---|
 | `dev` | `vite` (port 8081, host 0.0.0.0) | `/` |
-| `dev:svcms` | `constructor:pack` + `vite` | `/` |
+| `dev:svcms` | `vite --mode svcms` | `/manager/` |
+| `dev:svcmsadmin` | `constructor:pack` + `vite --mode svcmsadmin` | `/` |
 | `serve` | `vite --host 0.0.0.0 --port 8081` | `/` |
 | `build` | `vite build --mode default` | `/` |
 | `build_trade` | `vite build --mode trade` | `/CrmFresh/` |
-| `build_svcms` | `vite build --mode svcms` (+`prebuild_svcms`: pack) | `/manager/` |
-| `build_svcmsadmin` | `vite build --mode svcmsadmin` (без пака) | `/` |
+| `build_svcms` | `vite build --mode svcms` | `/manager/` |
+| `build_svcmsadmin` | `vite build --mode svcmsadmin` (+`prebuild_svcmsadmin`: pack) | `/` |
 | `preview` | `vite preview` | — |
 
-`base` per mode is set in `vite.config.js` (`bases`); previously `VUE_CLI_SERVICE_CONFIG_PATH=... vue-cli-service`. Also: `public/` copied as is (`configure.js`, `dist/`, favicon); `index.html` in the repo root, `/...` auto-prefixed with `base` (verified for all 3 modes); `BaseUrl = import.meta.env.BASE_URL` set in `src/main.js`; output via `build.rollupOptions.output` (`js/[name].js`, `css/*`, `fonts/*`); alias `@` → `src`, `vue` → `vue/dist/vue.esm-bundler.js` (runtime compiler for server `eval`).
+`base` per mode задаётся **манифестом тенанта** `src/tenants/<mode>.js` (прежний
+объект `bases` в `vite.config.js` убран). Манифест — единственный источник состава
+сборки: `base`, статические импорты `features`, `configure` (env-специфичный
+`configure.js`), `deploy.remoteDir`, `budget.js`. Режим подставляется алиасом
+`@tenant`, поэтому модули чужих тенантов в граф Rollup не попадают.
+
+| Манифест | Фичи |
+|---|---|
+| `src/tenants/default.js` | — (универсальная CRM) |
+| `src/tenants/trade.js` | — |
+| `src/tenants/svcms.js` | `ds-data`, `ds-api`, `ds-text` («Текстовые блоки»), `ds-start` |
+| `src/tenants/svcmsadmin.js` | `ds-constructor` (конструктор страниц), `ds-projects` (создание проектов/доменов, `project_*`-поля) |
+
+Фича — `src/features/<id>/index.js`: `routes`, `menuLinks`, `fieldTypes`,
+`componentLoaders`, `assets` (каталог крупной статики в `public/`), `markers` и
+`artifacts` (для guard). **Конструктор страниц (`ds-constructor`) объявлен только в
+тенанте `svcmsadmin`** (admin3, base `/`, ссылки — относительные
+`/page-constructor/<domain_id>`, в `dist` есть зеркало `page_constructor/`). В
+`svcms`-manager конструктора нет — там `ds-text`: «Текстовые блоки» (поле
+`page_blocks`), которое переиспользует только редактор
+`page_constructor/editor/BlockEditor.vue` (поэтому `BlockEditor` и общие модули
+движка есть в обеих сборках — это нормально).
+
+Проверка изоляции — `node scripts/check-tenant-dist.mjs <mode>`: свои фичи должны
+присутствовать (маркеры/артефакты), чужие — отсутствовать, плюс бюджет `dist/js`.
+Проверять надо **свежий** `dist` (`emptyOutDir`), а не серверный каталог: rsync идёт
+без `--delete` и на стендах лежат остатки прошлых сборок. Маркеры — по строкам кода
+фич, **не** по именам чанков (`BlockEditor.js`/`PageBlocks.js` есть в обеих сборках с
+разным содержимым).
+
+Дальше: `public/` copied as is (`configure.js`, `dist/`, favicon); `index.html` in the repo root, `/...` auto-prefixed with `base`; `BaseUrl = import.meta.env.BASE_URL` set in `src/main.js`; output via `build.rollupOptions.output` (`js/[name].js`, `css/*`, `fonts/*`); alias `@` → `src`, `@tenant` → `src/tenants/<mode>.js`, `vue` → `vue/dist/vue.esm-bundler.js` (runtime compiler for server `eval`).
+
+Скрипты из манифеста: `node scripts/tenant-info.mjs <mode> base|remoteDir` (используют
+`build/*`), `configure` копируется плагином `tenant-configure`, статика фич
+(`page_constructor`) — плагином `tenant-assets`.
 
 ## Legacy `build/config/*.js` (branch `main`)
 
@@ -35,13 +70,19 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 
 ### `./build/svcms.admin` vs `./build/svcms.manager` — админка и менеджер собираются по-разному
 
-`svcmsadmin`-панель и svcms-manager (CRM) — **разные тенанты**: у них разный `base`
-и разные адреса деплоя. Билдим тем скриптом, что соответствует правке:
+`svcmsadmin`-панель и svcms-manager (CRM) — **разные тенанты**: у них разный `base`,
+разный набор фич и разные адреса деплоя. Билдим тем скриптом, что соответствует правке
+(`base` и `remoteDir` скрипты берут из манифеста, `scripts/tenant-info.mjs`):
 
 | Что правим | Команда | npm mode | base | Куда деплоится |
 |---|---|---|---|---|
-| svcmsadmin (`/vue/svcmsadmin-*`, например `CreateProject.vue`) | `./build/svcms.admin` | `npm run build` (default) | `/` | `rsync dist/` → `naumov@185.76.252.12:/var/www/svcms/admin/frontend` + env-специфичный `configure.js` (`build/config/svcmsadmin/configure.js`) |
-| svcms-manager (CRM, `mode svcms`) | `./build/svcms.manager` | `npm run build_svcms` | `/manager/` | `rsync dist/` → `naumov@185.76.252.12:/var/www/svcms-async/manager/frontend` + env-специфичный `configure.js` (`build/config/svcmsmanager/configure.js`) |
+| svcmsadmin (`/vue/svcmsadmin-*`, например `CreateProject.vue`) | `./build/svcms.admin` | `npm run build_svcmsadmin` | `/` | `rsync dist/` → `naumov@185.76.252.12:/var/www/svcms/admin/frontend` + env-специфичный `configure.js` (`build/config/svcmsadmin/configure.js`) |
+| svcms-manager (CRM сайта: «Текстовые блоки», данные, API, без конструктора) | `./build/svcms.manager` | `npm run build_svcms` | `/manager/` | `rsync dist/` → `naumov@185.76.252.12:/var/www/svcms/manager/frontend` + env-специфичный `configure.js` (`build/config/svcmsmanager/configure.js`) |
+
+Каждый скрипт перед rsync проверяет: (1) `dist/index.html` ссылается на
+`js/index.<hash>.js` по `base` тенанта (страховка от не того mode), (2) изоляцию
+сборки — `node scripts/check-tenant-dist.mjs <mode>` (свои фичи на месте, чужих
+нет, бюджет).
 
 Оба скрипта деплоят **rsync по ssh** (без смонтированной папки), не удаляют серверные файлы
 (без `--delete`) и исключают `files` (на сервере это симлинк). Параметры переопределяются
@@ -76,6 +117,12 @@ cp -R dist/{js,css,index.html,fonts} "$basedir/"
 
 Output **must** land in `dist/js`, `dist/css`, `dist/fonts` + `dist/index.html` — critical for Vite: either reproduce the layout (`build.rollupOptions.output`) or update every deploy script.
 
+Имена файлов — с контентным хэшем (`js/index.<hash>.js`, `js/PageConstructor.<hash>.js`,
+`css/index.<hash>.css`); `fonts/*` — без хэша. Это обязательное условие при деплое
+без `--delete`: без хэшей браузер после деплоя может смешать старый `index.js`
+со свежими чанками, и приложение падает на несовпадении Vite-алиасов экспортов
+(`composables must be called from inside a setup function` — инцидент admin3).
+
 - `copy_to_fresh` — analogous external copy script to `/mnt/stg_w02/var/www/fresh/`.
 - `copy_to/<tenant>/` — empty stub directories, no effect on the build.
 
@@ -89,18 +136,26 @@ Output **must** land in `dist/js`, `dist/css`, `dist/fonts` + `dist/index.html` 
 
 ## Где живёт тенант-специфика
 
-| Тенант | vite mode / base | Компоненты | Роуты фронта | Бэкенд |
+| Тенант | vite mode / base | Компоненты | Роуты фронта (фича) | Бэкенд |
 |---|---|---|---|---|
-| svcms-manager (CRM) | `svcms` / `/manager/` | `src/components/svcmsManager/` | `router/svcmsManager.js` (`/vue/ds-*`, `/vue/page-constructor/*`) | `routes/svcms/`, `lib/svcmsmanager/`, `configs/svcmsmanager/` (CrmFreshBackend) |
-| svcms.admin | `svcmsadmin` / `/` | `src/components/svcmsAdmin/` | `router/svcmsAdmin.js` (`/vue/svcmsadmin-*`) | `routes/svcmsadmin/` |
+| svcms-manager (CRM) | `svcms` / `/manager/` | `src/components/svcmsManager/` | `ds-text` («Текстовые блоки»), `ds-data`, `ds-api` (фичи `src/features/`) | `routes/svcms/`, `lib/svcmsmanager/`, `configs/svcmsmanager/` (CrmFreshBackend) |
+| svcms.admin | `svcmsadmin` / `/` | `src/components/svcmsAdmin/` | `ds-constructor` (`/vue/page-constructor/*`, `/page-constructor/*`), `ds-projects` (`/vue/svcmsadmin-*`) | `routes/svcmsadmin/` |
 | trade | `trade` / `/CrmFresh/` | (свои папки) | — | `routes/`, `config_trade.py` |
 | прочие manager-варианты | `svcms` / `/manager/` | — | — | свои `config_*.py` |
 
-Тенант-роуты подключаются в `router/index.js` по `import.meta.env.MODE`
-(у trade/default — их нет: ни URL, ни чанков). Тенантские поля
-(`page_blocks`, `project_*`, `domain_sync`) регистрируются в
-`components/<Tenant>/index.js` по mode; общий `FormBlock` ищет их в реестре
+Тенант-роуты подключаются в `router/index.js` по манифесту `@tenant`
+(`src/tenants/<mode>.js` → `feature.routes`); у trade/default фич нет — ни URL, ни
+чанков. Тенантские поля (`page_blocks`, `project_*`, `domain_sync`) и компоненты
+регистрируются фичей (`feature.fieldTypes`, `feature.componentLoaders` в
+`src/tenants/apply.js`); общий `FormBlock` ищет их в реестре
 `components/EditForm/field_types.js` (`tenantFieldTypes`).
+
+Конструктор страниц — фича `ds-constructor` **только тенанта `svcmsadmin`**
+(admin3, base `/`); ссылки на него из админки — относительные,
+`/page-constructor/{domain_id}`, отдельного префикса/домена не требуется. В
+`svcms`-manager конструктора нет: там «Текстовые блоки» (`ds-text`), которые
+переиспользуют `page_constructor/editor/BlockEditor.vue`, но не хост конструктора
+и не зеркало `page_constructor/`.
 
 Правило: общие `EditForm`, `fields/`, `LeftMenu`, `dynamic_component_loader.js`
 — тенант-нейтральны; специфику — через конфиг (`window.config.*`, флаги в

@@ -358,7 +358,8 @@ export default {
     },
     constructor_url() {
       if (!this.result || !this.result.domain_id || !this.result.is_constructor) return ''
-      return this.url_prefix + '/vue/page-constructor/' + this.result.domain_id
+      // Конструктор страниц — в этой же админке (svcmsadmin, base '/'), ссылка относительная.
+      return this.url_prefix + '/page-constructor/' + this.result.domain_id
     },
     project_url() {
       if (!this.result || !this.result.project_id) return ''

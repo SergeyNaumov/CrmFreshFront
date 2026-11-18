@@ -17,7 +17,7 @@ set -euo pipefail
 SSH_PORT="${SSH_PORT:-7725}"
 SSH_USER="${SSH_USER:-naumov}"
 SSH_HOST="${SSH_HOST:-185.76.252.12}"
-REMOTE_DIR="${REMOTE_DIR:-/var/www/svcms/manager/frontend}"
+REMOTE_DIR="${REMOTE_DIR:-$(node scripts/tenant-info.mjs svcms remoteDir)}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # .../build
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"                          # CrmFreshFront
@@ -28,21 +28,20 @@ npm run build_svcms
 
 # СТРАХОВКА ОТ НЕ ТОГО BASE: админка svcms-manager живёт по префиксу
 # /manager/ (vite mode svcms). Сборка mode default/trade (base / или
-# /CrmFresh/) заливает index.html со ссылками в корень (/js/index.js) —
-# /manager ломается. Такой инцидент уже случался: проверяем dist ДО деплоя.
-if grep -qE '(src|href)="/(js|css)/' dist/index.html; then
-    echo "❌ dist/index.html содержит ссылки в корень (/js/, /css/) — собрано" >&2
-    echo "   не с тем base. Нужен mode svcms (base /manager/). Деплой прерван." >&2
+# /CrmFresh/) заливает index.html со ссылками в корень (/manager ломается).
+# Такой инцидент уже случался: проверяем dist ДО деплоя.
+# Имена с контентным хэшем: js/index.<hash>.js.
+BASE="$(node scripts/tenant-info.mjs svcms base)"
+EXPECT_RE="${BASE%/}/js/index\.[A-Za-z0-9_-]+\.js"
+if ! grep -qE "src=\"${EXPECT_RE}\"" dist/index.html; then
+    echo "❌ dist/index.html не ссылается на ${BASE%/}/js/index.<hash>.js — собрано не с тем base" >&2
+    echo "   ожидался mode svcms (base ${BASE}); деплой прерван." >&2
     exit 1
 fi
 
-# env-специфичный configure.js именно для svcmsmanager (в public/ он dev-овый)
-CONF="$SCRIPT_DIR/config/svcmsmanager/configure.js"
-if [ ! -f "$CONF" ]; then
-    echo "❌ не найден $CONF"
-    exit 1
-fi
-cp "$CONF" dist/configure.js
+# Изоляция сборки: в dist только фичи тенанта (+ зеркало конструктора) и бюджет.
+echo "▶ проверка изоляции сборки (scripts/check-tenant-dist.mjs svcms)"
+node scripts/check-tenant-dist.mjs svcms
 
 DST="$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
 RSYNC=(rsync -rltvz --no-perms --no-owner --no-group --human-readable

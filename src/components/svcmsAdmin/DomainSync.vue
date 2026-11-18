@@ -231,7 +231,7 @@
               <v-icon size="20" color="primary">language</v-icon>
               <span class="ds-link__t">Карточка домена</span>
             </a>
-            <a v-if="result.is_constructor" class="ds-link" :href="url_prefix + '/vue/page-constructor/' + result.dst_domain_id" target="_blank" rel="noopener">
+            <a v-if="constructor_url" class="ds-link" :href="constructor_url" target="_blank" rel="noopener">
               <v-icon size="20" color="primary">edit_note</v-icon>
               <span class="ds-link__t">Конструктор страниц</span>
             </a>
@@ -291,6 +291,11 @@ export default {
   computed: {
     url_prefix() {
       return (window.BaseUrl || '/').replace(/\/$/, '')
+    },
+    // Конструктор страниц — в этой же админке (svcmsadmin, base '/'), ссылка относительная.
+    constructor_url() {
+      if (!this.result || !this.result.dst_domain_id || !this.result.is_constructor) return ''
+      return this.url_prefix + '/page-constructor/' + this.result.dst_domain_id
     },
     show_port() {
       return !!(this.src_info.is_constructor || Number(this.src_info.server_type) === 4)

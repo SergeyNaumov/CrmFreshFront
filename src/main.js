@@ -1,6 +1,7 @@
 import { createApp, h } from 'vue'
 import App from './App.vue'
-import { registerTenant } from './tenants/index.js'
+import tenant from '@tenant'
+import { applyTenant } from './tenants/apply.js'
 
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
@@ -170,9 +171,9 @@ app.component('draggable', draggable)
 
 dynamic_component_loader(app)
 
-// Тенант-специфика полей — по режиму сборки (чанки чужих тенантов не грузим).
-// Реестр тенантов — src/tenants/index.js.
-registerTenant(app, import.meta.env.MODE)
+// Тенант-специфика — ровно фичи из манифеста режима сборки (src/tenants/<mode>.js,
+// алиас @tenant). Чужие тенанты в граф не попадают, их чанков в dist нет.
+applyTenant(app, tenant)
 
 import field_access from './components/fields/field_access'
 app.mixin(field_access)

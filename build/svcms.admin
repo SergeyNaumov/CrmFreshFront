@@ -3,13 +3,12 @@ set -euo pipefail
 
 # Деплой svcms-admin фронта (админка администратора) на stg-web01 по rsync.
 #
-# Было: сборка + `cp -R dist/{js,css,index.html,fonts,page_constructor}` в
-# смонтированную папку /mnt/stg_w01/... -- требовало шары и не заливало
-# configure.js целиком.
-# Стало: rsync всего dist/ по ssh + env-специфичный configure.js для svcmsadmin.
+# Состав сборки задан манифестом тенанта: src/tenants/svcmsadmin.js
+# (base, фичи, статика, configure.js, адрес деплоя). Здесь — только сборка,
+# проверки и rsync.
 #
 # ENV: SSH_PORT=7725 SSH_USER=naumov SSH_HOST=185.76.252.12
-#      REMOTE_DIR=/var/www/svcms/admin/frontend
+#      REMOTE_DIR (по умолчанию — tenant.deploy.remoteDir из манифеста)
 #
 # Favicon: каноническая иконка лежит в build/favicon/ (DigitalStrateg, как на
 # demo1.digitalstrateg.ru). В dist/ попадает public/favicon.ico, поэтому он
@@ -18,22 +17,29 @@ set -euo pipefail
 SSH_PORT="${SSH_PORT:-7725}"
 SSH_USER="${SSH_USER:-naumov}"
 SSH_HOST="${SSH_HOST:-185.76.252.12}"
-REMOTE_DIR="${REMOTE_DIR:-/var/www/svcms/admin/frontend}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # .../build
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"                          # CrmFreshFront
 cd "$ROOT"
 
+REMOTE_DIR="${REMOTE_DIR:-$(node scripts/tenant-info.mjs svcmsadmin remoteDir)}"
+
 echo "▶ сборка: npm run build_svcmsadmin (vite build --mode svcmsadmin)"
 npm run build_svcmsadmin
 
-# env-специфичный configure.js именно для svcmsadmin (в public/ он dev-овый)
-CONF="$SCRIPT_DIR/config/svcmsadmin/configure.js"
-if [ ! -f "$CONF" ]; then
-    echo "❌ не найден $CONF"
+# Страховка от не того base: index.html должен ссылаться на js по base тенанта.
+# Имена с контентным хэшем: js/index.<hash>.js.
+BASE="$(node scripts/tenant-info.mjs svcmsadmin base)"
+EXPECT_RE="${BASE%/}/js/index\.[A-Za-z0-9_-]+\.js"
+if ! grep -qE "src=\"${EXPECT_RE}\"" dist/index.html; then
+    echo "❌ dist/index.html не ссылается на ${BASE%/}/js/index.<hash>.js — собрано не с тем base" >&2
+    echo "   ожидался mode svcmsadmin (base ${BASE}); деплой прерван." >&2
     exit 1
 fi
-cp "$CONF" dist/configure.js
+
+# Изоляция сборки: в dist нет фич других тенантов + бюджет размера.
+echo "▶ проверка изоляции сборки (scripts/check-tenant-dist.mjs svcmsadmin)"
+node scripts/check-tenant-dist.mjs svcmsadmin
 
 DST="$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
 RSYNC=(rsync -rltvz --no-perms --no-owner --no-group --human-readable
@@ -43,7 +49,6 @@ RSYNC=(rsync -rltvz --no-perms --no-owner --no-group --human-readable
 # не удаляя серверные файлы. `files` не трогаем: на сервере это симлинк
 # на /var/www/sv-cms/htdocs/files. `/favicon*` (только корень) не трогаем: favicon
 # на проде живёт отдельно от билда (build/favicon), деплой его НЕ перезаписывает.
-# Вложенные favicon* (page_constructor/template/images/favicon.svg) обновляем.
 echo "▶ rsync dist/ -> $DST (без --delete, исключая files, /favicon*)"
 "${RSYNC[@]}" --exclude='files' --exclude='/favicon*' dist/ "$DST"
 

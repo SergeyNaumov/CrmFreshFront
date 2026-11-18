@@ -22,7 +22,7 @@ export const dynamic_component_loader = (app) => {
 	app.component('stat-tool', defineAsyncComponent(() => import('./components/StatTool/StatTool.vue')));
 
 	// NB: 'svcms-manager-start' (стартовая страница svcmsmanager) — тенантская,
-	// регистрируется в components/svcmsManager/index.js.
+	// регистрируется фичей src/features/ds-start (тенант svcms).
 
 	app.component('field-select', defineAsyncComponent(() => import('./components/fields/select.vue')));
 	app.component('field-1_to_m', defineAsyncComponent(() => import('./components/fields/1_to_m.vue')));
@@ -41,11 +41,11 @@ export const dynamic_component_loader = (app) => {
 	app.component('field-time_table', defineAsyncComponent(() => import('./components/fields/time_table.vue')));
 	app.component('field-wysiwyg', defineAsyncComponent(() => import('./components/fields/wysiwyg.vue')));
 	// NB: field-page_blocks — тенант-специфика svcmsManager
-	// (регистрируется в components/svcmsManager/index.js).
+	// (регистрируется фичей src/features/ds-text, тенант svcms).
 	app.component('field-component', defineAsyncComponent(() => import('./components/fields/component.vue')));
 
 	// NB: поля-приложения svcmsAdmin (project_*, domain_sync) — тенант-специфика,
-	// регистрируются в components/svcmsAdmin/index.js (по mode 'svcmsadmin').
+	// регистрируются фичей src/features/ds-projects (тенант svcmsadmin).
 
 	// Фильтры:
 	app.component('filter-text', defineAsyncComponent(() => import('./components/AdminTable/filters/text.vue')));

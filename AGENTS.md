@@ -7,43 +7,75 @@ Branch `main` = Vue 2 / Vuetify 2 / Vue CLI; `vue3` = Vue 3 / Vuetify 3 / Vite (
 ```shell
 npm install
 npm run dev          # Vite, 0.0.0.0:8081 (без пака шаблона)
-npm run dev:svcms    # dev + constructor:pack (для конструктора страниц)
+npm run dev:svcms    # dev svcms-manager, base /manager/ (без пака: конструктора тут нет)
+npm run dev:svcmsadmin  # dev svcms.admin + constructor:pack (конструктор страниц)
 npm run build         # mode default,  base /            (adminbot/dostavka/fas/ls_rental)
 npm run build_trade   # mode trade,    base /CrmFresh/
-npm run build_svcms   # mode svcms,    base /manager/    (+ prebuild_svcms: constructor:pack)
-npm run build_svcmsadmin  # mode svcmsadmin, base /     (svcms.admin; без пака)
+npm run build_svcms   # mode svcms,    base /manager/    (без пака)
+npm run build_svcmsadmin  # mode svcmsadmin, base /     (+ prebuild_svcmsadmin: constructor:pack)
 ```
 
-`constructor:pack` (зеркало шаблона конструктора, 25 МБ) запускается **только**
-в mode `svcms` (`prebuild_svcms`, `dev:svcms`) — остальным тенантам зеркало не
-нужно и в их `dist` не попадает (плагин в `vite.config.js`).
+`constructor:pack` (зеркало шаблона конструктора, 25 МБ) нужен **только**
+тенанту `svcmsadmin` (конструктор страниц): `prebuild_svcmsadmin`, `dev:svcmsadmin`.
+В `svcms`-manager конструктора нет (там «Текстовые блоки»), зеркало ему не нужно
+и в `dist` не попадает (плагин `tenant-assets`).
 
-Деплой — **только скриптами** `build/`: `./build/svcms.admin` (админка, mode default)
-или `./build/svcms.manager` (svcms-manager, mode svcms) — в зависимости от того, что
-билдим. Оба сами собирают нужный mode и **страхуют от не того base** (ссылки
-`/js/` в корень = сломанный /manager — инцидент уже был). Подробности —
+Деплой — **только скриптами** `build/`: `./build/svcms.admin` (админка
+платформы, mode svcmsadmin) или `./build/svcms.manager` (svcms-manager, mode
+svcms) — в зависимости от того, что билдим. Скрипты берут `base` и каталог
+деплоя из манифеста тенанта, собирают нужный mode, проверяют base в
+`dist/index.html` и изоляцию сборки (`scripts/check-tenant-dist.mjs`). От не того
+base они страхуют отдельно (ссылки `/js/` в корень = сломанный /manager —
+инцидент уже был). Подробности —
 [agent-doc/build-and-tenant.md](agent-doc/build-and-tenant.md).
 
-Tenant = `mode` in `vite.config.js`; runtime config = `public/configure.js`.
+Тенант = `mode` сборки; его состав задаёт манифест `src/tenants/<mode>.js`
+(`default`, `trade`, `svcms`, `svcmsadmin`): `base`, `features`, `configure`,
+`deploy.remoteDir`, `budget`. Runtime config = `public/configure.js`.
 
 ## Тенанты и изоляция (важно)
 
 Репо — **универсальный конструктор CRM** (деплои: trade, dostavka, fas,
 ls_rental, adminbot, assyst-ant/beyeezy/crimea/translab managers, svcms.admin,
-svcms.manager). Правило изоляции:
+svcms.manager). Сборка тенанта собирается **из манифеста**, а не рантайм-фильтрацией:
+
+- `src/tenants/<mode>.js` — единственный источник состава: `base`, статические
+  импорты нужных `features`, `configure.js`, `deploy.remoteDir`, `budget`.
+  Режим подставляется алиасом `@tenant` (`vite.config.js`), поэтому модули
+  чужих тенантов в граф Rollup не попадают и их чанков в `dist` нет.
+- `src/features/<id>/index.js` — фича тенанта: `routes`, `menuLinks`,
+  `fieldTypes`, `componentLoaders`, `assets` (каталог крупной статики в
+  `public/`), а также `markers`/`artifacts` — маркеры для guard-проверки.
+  Примеры: `ds-constructor` (конструктор страниц, только `svcmsadmin`),
+  `ds-projects` (создание проектов/доменов и `project_*`-поля, только
+  `svcmsadmin`), `ds-text` («Текстовые блоки», только `svcms`).
+- **Конструктор страниц (`ds-constructor`) живёт только в тенанте `svcmsadmin`**
+  (admin3, base `/`): ссылки и переходы — относительные внутри админки,
+  `/page-constructor/{domain_id}`; в `dist` этой сборки есть зеркало
+  `page_constructor/`. В `svcms`-manager конструктора нет ни в роутах, ни в
+  чанках: там фича `ds-text` — «Текстовые блоки» (поле `page_blocks` на базе
+  `page_constructor/editor/BlockEditor.vue`, без хоста и зеркала).
 - тенант-специфика UI — только в `src/components/<Tenant>/` (`svcmsAdmin`,
-  `svcmsManager`) и в роутах с префиксом тенанта; **не** в общих `EditForm`,
+  `svcmsManager`) и в роутах/фичах тенанта; **не** в общих `EditForm`,
   `fields/`, `LeftMenu`, `dynamic_component_loader.js`;
 - тенант-специфику в общих механизмах — через конфиг/флаги
   (`window.config.*`, `frontend.*` в схемах форм), не через имена тенантов в коде;
-- правя общее, проверяй другие тенанты (`build-and-tenant.md` § «Где живёт
-  тенант-специфика»).
+- правя общее, проверяй другие тенанты: `npm run build_<mode>` +
+  `node scripts/check-tenant-dist.mjs <mode>` (`build-and-tenant.md` § «Где живёт
+  тенант-специфика»). Изоляцию проверяем по маркерам/артефактам фич, **не** по
+  именам чанков: `PageBlocks.js` есть в обеих сборках с разным содержимым.
 
 ## Подводные камни (дорогие инциденты)
 
 - **Никогда не деплоить svcms-manager сборкой `npm run build`** (mode default,
-  base `/`): `index.html` получает ссылки `/js/index.js` и `/manager` ломается.
-  Только `build/svcms.manager` (или `build_svcms` + ручная проверка base).
+  base `/`): `index.html` получает ссылки в корень (`/js/index.<hash>.js`) и
+  `/manager` ломается. Только `build/svcms.manager` (или `build_svcms` + ручная
+  проверка base).
+- **Имена чанков — с контентным хэшем** (`js/index.<hash>.js`, `css/x.<hash>.css`):
+  rsync идёт без `--delete`, старые файлы остаются на стенде. Без хэшей браузер
+  смешивает старый `index.js` с новыми чанками и падает на несовпадении
+  Vite-алиасов экспортов (`composables must be called from inside a setup function`
+  — инцидент admin3 18.11). Не возвращать `[name].js` без хэша.
 - **`public/files` — симлинк** на файловое хранилище бэкенда (для локального
   dev). Vite копирует его содержимое в `dist/files`; rsync на прод **должен
   исключать `files`** (в `build/svcms.manager` исключение есть) — иначе

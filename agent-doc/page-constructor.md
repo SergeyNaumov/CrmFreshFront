@@ -101,7 +101,7 @@ PC.buildPreviewDoc(markup, t)  документ iframe (preview.js:122)
 | aside | `aside_w` + drag-resize (`localStorage pc_constructor_aside_w`), `toggleJson` — preview/JSON в одной колонке |
 | роль редактора | `role="page"` (header/footer вынесены в props) и `role="structure"` (только `structural`-типы) |
 
-Маршруты (`router/index.js:69-86`, дважды: `/vue/…` в shell и `/…` blank):
+Маршруты (фича `src/features/ds-constructor/index.js`, только тенант `svcmsadmin`; дважды: `/vue/…` в shell и `/…` blank):
 
 ```
 /page-constructor/:domain_id                                        список страниц

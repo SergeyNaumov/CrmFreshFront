@@ -1,18 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { svcmsManagerRoutes } from './svcmsManager.js'
-import { svcmsAdminRoutes } from './svcmsAdmin.js'
+import tenant from '@tenant'
+import { blankProps, shellProps } from './props.js'
 
-// Хелперы пропсов: компоненты страниц ожидают props 'params' и (для full-screen) 'is_headapp'.
-const shellProps = (route) => ({ params: { config: route.params.config, base: route.params.base || [] } })
-const blankProps = (route) => ({
-  params: {
-    config: route.params.config,
-    id: route.params.id != null ? route.params.id : null,
-    action: route.params.id != null ? 'edit' : 'new',
-    base: route.params.base || [],
-  },
-  is_headapp: '1',
-})
+// Хелперы пропсов живут в ./props.js (их же используют тенантские фичи).
 
 const MainPage = () => import('../MainPage.vue')
 const AdminTable = () => import('../components/AdminTable.vue')
@@ -65,10 +55,12 @@ const routes = [
   { path: '/remember', name: 'remember', component: Remember, meta: { blank: true } },
 ]
 
-// Тенант-роуты — по режиму сборки (иначе чанки и URL утекают чужим тенантам)
-const MODE = import.meta.env.MODE
-if (MODE === 'svcms') routes.push(...svcmsManagerRoutes)
-if (MODE === 'svcmsadmin') routes.push(...svcmsAdminRoutes)
+// Тенант-роуты — ровно те фичи, что объявлены в манифесте режима сборки
+// (src/tenants/<mode>.js, алиас @tenant в vite.config.js). У остальных тенантов
+// ни URL, ни чанков: модуль чужого тенанта в граф не попадает.
+for (const feature of tenant.features || []) {
+  if (feature.routes) routes.push(...feature.routes)
+}
 
 // ---------- Неизвестные URL: iframe (/src:...) или главная (всегда последним) ----------
 routes.push({ path: '/:pathMatch(.*)*', name: 'fallback', component: Fallback })
