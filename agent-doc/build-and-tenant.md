@@ -37,8 +37,9 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 `artifacts` (для guard). **Конструктор страниц (`ds-constructor`) объявлен только в
 тенанте `svcmsadmin`** (admin3, base `/`, ссылки — относительные
 `/page-constructor/<domain_id>`, в `dist` есть зеркало `page_constructor/`). В
-`svcms`-manager конструктора нет — там `ds-text`: «Текстовые блоки» (поле
-`page_blocks`), которое переиспользует только редактор
+`svcms`-manager конструктора нет — там `ds-text`: «Текстовые блоки» (поля
+`page_blocks` для статичных страниц и `tb_block` — режим блоков сервиса
+`ds_text_block`), которые переиспользуют только редактор
 `page_constructor/editor/BlockEditor.vue` (поэтому `BlockEditor` и общие модули
 движка есть в обеих сборках — это нормально).
 
@@ -145,7 +146,7 @@ Output **must** land in `dist/js`, `dist/css`, `dist/fonts` + `dist/index.html` 
 
 Тенант-роуты подключаются в `router/index.js` по манифесту `@tenant`
 (`src/tenants/<mode>.js` → `feature.routes`); у trade/default фич нет — ни URL, ни
-чанков. Тенантские поля (`page_blocks`, `project_*`, `domain_sync`) и компоненты
+чанков. Тенантские поля (`page_blocks`, `tb_block`, `project_*`, `domain_sync`) и компоненты
 регистрируются фичей (`feature.fieldTypes`, `feature.componentLoaders` в
 `src/tenants/apply.js`); общий `FormBlock` ищет их в реестре
 `components/EditForm/field_types.js` (`tenantFieldTypes`).

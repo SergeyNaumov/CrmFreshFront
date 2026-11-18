@@ -53,8 +53,9 @@ svcms.manager). Сборка тенанта собирается **из мани
   (admin3, base `/`): ссылки и переходы — относительные внутри админки,
   `/page-constructor/{domain_id}`; в `dist` этой сборки есть зеркало
   `page_constructor/`. В `svcms`-manager конструктора нет ни в роутах, ни в
-  чанках: там фича `ds-text` — «Текстовые блоки» (поле `page_blocks` на базе
-  `page_constructor/editor/BlockEditor.vue`, без хоста и зеркала).
+  чанках: там фича `ds-text` — «Текстовые блоки» (поля `page_blocks` и
+  `tb_block` на базе `page_constructor/editor/BlockEditor.vue`, без хоста и
+  зеркала).
 - тенант-специфика UI — только в `src/components/<Tenant>/` (`svcmsAdmin`,
   `svcmsManager`) и в роутах/фичах тенанта; **не** в общих `EditForm`,
   `fields/`, `LeftMenu`, `dynamic_component_loader.js`;

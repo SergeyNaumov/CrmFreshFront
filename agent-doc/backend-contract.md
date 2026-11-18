@@ -31,6 +31,7 @@ Files: `LeftMenu.vue`, `left_menu_item.vue`, `App.vue`, `router/index.js`. Routi
 | `date`, `time`, `datetime`, `yearmon`, `daymon` | `field-<type>` |
 | `wysiwyg`, `password`, `code`, `memo`, `1_to_m`, `file`, `docpack`, `in_ext_url`, `time_table`, `font-awesome`, `component`, `accordion` | `field-<type>` |
 | `project_sitemap`, `project_export`, `project_clone`, `project_struct` | `field-project_*` |
+| `page_blocks`, `tb_block` (тенант `svcms`) | `field-page_blocks`, `field-tb_block` (`src/features/ds-text`) |
 | `save_button` | draws the save button |
 
 `is_only_field`: `checkbox|switch`, or read_only `date|datetime` — no description wrapper.
@@ -174,6 +175,28 @@ See [components.md](components.md) and backend docs `11`/`17`.
 - После операции вручную: DNS, SSL, vhost nginx, кэш. Старый домен выводится из
   обслуживания через `project_hosting.disabled=1` (движок отдаёт «Сайт
   выключен!»); редиректа 301 в движке нет.
+
+## TextBlockEditor (поле `tb_block`, менеджер)
+
+Режим блоков сервиса «Текстовые блоки» (`ds_text_block.blocks`, тенант `svcms`).
+Значение поля — JSON конверта `svcms.page_blocks` v2 с **одним** блоком того
+типа, что указан в колонке `code` (`allowed_types` проставляет бэкенд,
+`conf/ds_text_block/events_for_fields.py`); редактор — `BlockEditor` в режиме
+`compact` + `pickers`. Правки уходят в `domain_page.blocks` через
+`after_save` конфига, обратно таблица обновляется при сохранении страницы в
+конструкторе.
+
+Пикер картинок (проп `pcConfig = {api, filesBase}`, бэкенд отдаёт
+`block_images_api`/`block_images_base` в конфиге поля):
+
+| Method | Path | Body | Payload |
+|---|---|---|---|
+| GET | `/svcms/text-block/block-images?folder=` | — | `{success, errors, filesBase, folder, files:[{name,path,url}]}` |
+| POST | `/svcms/text-block/block-images/upload` | multipart `folder`, `file` | `{success, errors, name, path, url}`; растровые → webp |
+
+Проект берётся из менеджерской сессии (`request.state.project`), папка та же,
+что у конструктора — `files/project_<id>/block-images` (в JSON пишется
+`block-images/…`).
 
 ## Known gaps
 

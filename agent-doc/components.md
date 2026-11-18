@@ -41,7 +41,9 @@ Backend config → component mapping: [backend-contract.md](backend-contract.md)
 (`app.component('field-<type>', defineAsyncComponent(...))`). Пропсы —
 `form` (у него `form.id` = `work_table_id` записи) и `field`. В БД такие поля не
 сохраняются. Типы: `project_clone`, `project_export`, `project_struct`,
-`project_sitemap`, `domain_sync`, `page_blocks`.
+`project_sitemap`, `domain_sync`, `page_blocks`, `tb_block`. Исключение —
+`page_blocks` и `tb_block`: это wt-поля (бэкенд сохраняет их через
+`check_list` в `lib/core.py`), они лишь рендерятся тенантскими компонентами.
 
 Инструменты-страницы (не карточки) подключаются иначе: роут в `router/index.js` +
 маппинг `value → URL` в `LeftMenu.get_link` + пункт меню в `admin_menu_new`
