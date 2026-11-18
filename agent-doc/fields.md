@@ -30,7 +30,7 @@ Catalogue dir `src/components/fields/`. Backend `type` → component: [backend-c
 | `font-awesome` | `font-awesome.vue` | `GET BaseUrl+'dist/json/awesome.json'` |
 | `chart` | `chart.vue` | local `src/js/chart.js` (Chart.js v2 API); title `f.subtype` forced to `'bar'` |
 | `time_table` | `time_table.vue` | `/time_table/<config>/getList|addEvent`; `v-calendar` labs, view-mode/events |
-| `1_to_m` | `1_to_m.vue` + `1_to_m/` | `form.vue`, `slide.vue`, `ChangeInSlide.vue`; drag&drop `vuedraggable`; `codelist` in the dialog is fullscreen |
+| `1_to_m` | `1_to_m.vue` + `1_to_m/` | `form.vue`, `slide.vue`, `ChangeInSlide.vue`; drag&drop `vuedraggable`; `codelist` in the dialog is fullscreen. `field.view_type`: `list` (карточки), `order` («Состав заказа»), `inline_params` (таблица с инлайн-редактированием через `change_in_slide`, без drag/иконок — «Характеристики товара» в `ds_good`); `ChangeInSlide` проп `plain` прячет лейбл инпута и уводит подсказку в placeholder |
 | `docpack` | `docpack.vue` + `docpack/` | `docpack_new.vue`, `dogovor.vue`, `acts_for_bill.vue`, `tech_and_bills.vue` |
 | `component` | `component.vue` | `eval('obj='+r.data)` (`:107`), `table.vue` for arbitrary tables |
 | `table` | `table.vue` | `v-simple-table` |

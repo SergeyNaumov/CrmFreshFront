@@ -31,7 +31,7 @@ import { bus } from '../../../main';
 let go_save=0;
 export default {
     name:'change_in_slide',
-    props:["form","field","name","field","cur_id","values","refresh"],
+    props:["form","field","name","cur_id","values","refresh","plain"],
 
     computed:{
         value_for_parent(){
@@ -86,8 +86,14 @@ export default {
                     }
                     
                     this.cur_field.value=this.values[this.name];
-                    
+
                 }
+            // plain — инлайн в таблице (view_type inline_params): подпись колонки
+            // уже есть, поэтому лейбл инпута прячем, а подсказку уводим в placeholder.
+            if (this.plain) {
+                this.cur_field.placeholder = this.cur_field.placeholder || this.cur_field.description || '';
+                this.cur_field.description = '';
+            }
             this.cur_refresh++;
             this.suppress_save=true;
             this.$nextTick(()=>{this.suppress_save=false});

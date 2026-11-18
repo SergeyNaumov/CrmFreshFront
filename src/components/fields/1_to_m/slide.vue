@@ -117,6 +117,30 @@
             </div>
         </template>
 
+        <!-- view type: inline_params — «Характеристики товара» (ds_good):
+             таблица «Характеристика | Значение» без drag и иконок; значение
+             правится прямо в строке (change_in_slide, автосохранение через
+             /1_to_m/update_field). Названия подтягивает params_prefill.py. -->
+        <template v-else-if="field.view_type=='inline_params'">
+            <table class="one_to_m" v-if="values && values.length">
+                <thead>
+                    <tr>
+                        <th v-for="h in field.headers" :key="h.name">{{h.description}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="v in values" :key="ch_id(v)">
+                        <td v-for="h in field.headers" :key="h.name">
+                            <change_in_slide v-if="h.change_in_slide"
+                                :refresh="cur_refresh" :form="form" :field="field"
+                                :name="h.name" :cur_id="ch_id(v)" :values="v" :plain="true" />
+                            <span v-else v-html="get_value_for_slide(h, v)"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </template>
+
         <!-- view type: default -->
 
         <template v-else>
@@ -176,6 +200,12 @@
         </template>
     </div>
     <!-- /slide -->
+
+    <!-- inline_params без строк: та же таблица появится после автоподтягивания
+         (params_prefill) или выбора рубрики с характеристиками -->
+    <div v-else-if="field.view_type=='inline_params'" class="one_to_m_empty">
+        Характеристик нет — проверьте рубрику товара
+    </div>
     </div>
 </template>
 <script>
@@ -487,6 +517,8 @@ export default {
 </script>
 <style scoped>
     .del_error li, .dialog_erros li {color: red; list-style-type: none;}
+    /* view_type: inline_params — пустая таблица характеристик */
+    .one_to_m_empty { padding: 10px 4px; color: rgba(var(--v-theme-on-surface), 0.6); }
     .tool a {text-decoration: none;}
     .v-icon.edit {margin-right: 10px; }
     .v-card.one_to_m {display: inline-block; margin-right: 15px; padding-right: 40px; padding-bottom: 20px;}
