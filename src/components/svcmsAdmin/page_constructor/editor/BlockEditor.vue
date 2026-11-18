@@ -134,8 +134,8 @@
                       </select>
                       <label v-else-if="pp.kind === 'bool'" class="pcb-switch"><input type="checkbox" v-model="block.params[pp.name]"><span>{{ block.params[pp.name] ? 'да' : 'нет' }}</span></label>
                       <input v-else class="pcb-field" type="text" v-model="block.params[pp.name]">
-                      <button v-if="!compact && isImageField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать изображение">🖼</button>
-                      <button v-else-if="!compact && isEmojiField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать эмодзи">😀</button>
+                      <button v-if="pickable && isImageField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать изображение">🖼</button>
+                      <button v-else-if="pickable && isEmojiField(pp)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'param', pp)" title="Выбрать эмодзи">😀</button>
                     </div>
                     <div class="pcb-row__hint" v-if="pp.hint">{{ pp.hint }}</div>
                   </div>
@@ -165,8 +165,8 @@
                         </select>
                         <label v-else-if="f.kind === 'bool'" class="pcb-switch"><input type="checkbox" v-model="it[f.name]"></label>
                         <input v-else class="pcb-field" type="text" v-model="it[f.name]">
-                        <button v-if="!compact && isImageField(f)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'item', f, ii)" title="Выбрать изображение">🖼</button>
-                        <button v-else-if="!compact && isEmojiField(f)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'item', f, ii)" title="Выбрать эмодзи">😀</button>
+                        <button v-if="pickable && isImageField(f)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'item', f, ii)" title="Выбрать изображение">🖼</button>
+                        <button v-else-if="pickable && isEmojiField(f)" class="pcb-ico pcb-pick" type="button" @click="openPicker(block, 'item', f, ii)" title="Выбрать эмодзи">😀</button>
                       </div>
                     </div>
                   </div>
@@ -284,7 +284,7 @@
       </div>
     </div>
 
-    <div class="pc-picker" v-if="picker && !compact" @click.self="closePicker">
+    <div class="pc-picker" v-if="picker && pickable" @click.self="closePicker">
       <div class="pc-picker__dialog" role="dialog" :aria-label="pickerLabel()">
         <div class="pc-picker__head">
           <b>{{ pickerLabel() }}</b>
@@ -418,8 +418,14 @@ export default {
     // Разрешённые типы блоков (пусто — все). Для ds_text: ['text'].
     allowedTypes: { type: Array, default: () => [] },
     // Компактный режим (встраивание в форму): без превью/JSON/структуры
-    // шапки-подвала и без пикеров изображений.
-    compact: { type: Boolean, default: false }
+    // шапки-подвала; пикеры изображений включаются отдельно (pickers) —
+    // например в «Текстовых блоках» менеджера.
+    compact: { type: Boolean, default: false },
+    // Пикеры картинок/эмодзи в компактном режиме (в полном они и так есть).
+    pickers: { type: Boolean, default: false },
+    // Конфиг API/превью для пикера: { api, filesBase, domain_id }.
+    // Пусто — берём window.PAGE_CONSTRUCTOR_CONFIG (конструктор страниц).
+    pcConfig: { type: Object, default: null }
   },
   emits: ['change', 'edit-structure', 'save', 'saved', 'edit-block'],
   data() {
@@ -467,6 +473,15 @@ export default {
     }
   },
   computed: {
+    // Пикеры картинок/эмодзи: в полном режиме всегда, в компактном — по пропу
+    // pickers (например «Текстовые блоки» менеджера).
+    pickable() { return !this.compact || this.pickers },
+    // Конфиг API пикера: проп (менеджер) или глобал конструктора страниц.
+    pcCfg() {
+      return this.pcConfig
+        || (typeof window !== 'undefined' && window.PAGE_CONSTRUCTOR_CONFIG)
+        || {}
+    },
     fillOptions() {
       return (SCHEMA.envelope && SCHEMA.envelope.fill) || ['', 'fill-1', 'fill-2', 'fill-3', 'fill-4', 'fill-5']
     },
@@ -478,7 +493,7 @@ export default {
       // Фильтр по опциям проекта (приходит в /init -> PAGE_CONSTRUCTOR_CONFIG).
       // restricted — блоки с привязками к опциям; allowed — те из них, чьи
       // опции включены у проекта. Блоки вне restricted доступны всегда.
-      const cfg = (typeof window !== 'undefined' && window.PAGE_CONSTRUCTOR_CONFIG) || {}
+      const cfg = this.pcCfg
       const restricted = cfg.block_types_restricted || []
       const allowed = cfg.block_types_allowed || []
       const allowType = (t) => !restricted.length
@@ -735,7 +750,7 @@ export default {
     },
     // Список картинок проекта (/files/project_<id>/block-images[/<folder>]/).
     loadBlockImages(folder) {
-      const cfg = (typeof window !== 'undefined' && window.PAGE_CONSTRUCTOR_CONFIG) || {}
+      const cfg = this.pcCfg
       if (!cfg.api || typeof fetch === 'undefined') { this.projectImages = []; return }
       const url = cfg.api + '/block-images?domain_id=' + encodeURIComponent(cfg.domain_id || 0) +
         '&folder=' + encodeURIComponent(folder || '')
@@ -749,7 +764,7 @@ export default {
       const input = ev && ev.target
       const file = input && input.files && input.files[0]
       if (!file) return
-      const cfg = window.PAGE_CONSTRUCTOR_CONFIG || {}
+      const cfg = this.pcCfg
       const fd = new FormData()
       fd.append('domain_id', cfg.domain_id || 0)
       fd.append('folder', (this.picker && this.picker.folder) || '')
@@ -770,7 +785,7 @@ export default {
       if (input) input.value = ''
     },
     thumb(src) {
-      const cfg = (typeof window !== 'undefined' && window.PAGE_CONSTRUCTOR_CONFIG) || {}
+      const cfg = this.pcCfg
       if (src && String(src).indexOf('block-images/') === 0) return (cfg.filesBase || '') + src
       try { return PC.tplAsset(src) } catch (e) { return src }
     },
