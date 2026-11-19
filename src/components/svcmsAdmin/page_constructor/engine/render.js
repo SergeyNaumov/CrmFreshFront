@@ -1125,6 +1125,10 @@
     var v = block.variant || 'gv-classic';
     var showSpecs = defBool(block, 'showSpecs', true);
     var showTabs = defBool(block, 'showTabs', true);
+    var showDesc = defBool(block, 'showDesc', true);
+    var showFaq = defBool(block, 'showFaq', true);
+    var showPay = defBool(block, 'showPay', true);
+    var faqHelp = defBool(block, 'showFaqHelp', true);
     var title = p(block, 'title', 'Смартфон X1 Pro');
     var anons = p(block, 'anons', 'Флагман с OLED-экраном, тройной камерой и быстрой зарядкой.');
     var price = p(block, 'price', 49990);
@@ -1133,6 +1137,10 @@
     var desc = ['Краткое описание товара.', 'Второй абзац описания товара.'];
     var specs = items(block).map(function (s) { return [s.name || s.title, s.value || s.text]; });
     if (!specs.length) specs = [['Бренд', 'TechnoLine'], ['Гарантия', '12 мес.'], ['Страна', 'Россия']];
+    var faq = [
+      { question: 'Подходит ли товар для…?', answer: 'Уточните у менеджера — подберём под вашу задачу.' },
+      { question: 'Есть ли гарантия?', answer: 'Да, официальная гарантия производителя.' }
+    ];
     var badges = ['new'];
 
     var tpl = [];
@@ -1174,16 +1182,42 @@
     tpl.push("</div></div>");
     tpl.push("<div class=\"gi-total\" v-if=\"inBasket && qty>1\">Итого: <b>{{ priceFmt(totalPrice) }}</b></div>");
     tpl.push("</div>");
-    tpl.push("<div class=\"good-in__tabs\"><div class=\"gi-tabs\" role=\"tablist\" aria-label=\"Информация о товаре\">");
-    tpl.push("<button type=\"button\" class=\"gi-tab\" :class=\"{'is-active': tab==='desc'}\" role=\"tab\" :aria-selected=\"tab==='desc'\" @click=\"tab='desc'\">Описание</button>");
+    tpl.push("<div class=\"good-in__tabs\" v-show=\"showTabs\"><div class=\"gi-tabs\" role=\"tablist\" aria-label=\"Информация о товаре\">");
+    if (showDesc) {
+      tpl.push("<button type=\"button\" class=\"gi-tab\" :class=\"{'is-active': tab==='desc'}\" role=\"tab\" :aria-selected=\"tab==='desc'\" @click=\"tab='desc'\">Описание</button>");
+    }
     if (showSpecs) {
       tpl.push("<button type=\"button\" class=\"gi-tab\" :class=\"{'is-active': tab==='specs'}\" role=\"tab\" :aria-selected=\"tab==='specs'\" @click=\"tab='specs'\">Характеристики</button>");
     }
+    if (showFaq) {
+      tpl.push("<button type=\"button\" class=\"gi-tab\" :class=\"{'is-active': tab==='faq'}\" role=\"tab\" :aria-selected=\"tab==='faq'\" @click=\"tab='faq'\">Частые вопросы</button>");
+    }
+    if (showPay) {
+      tpl.push("<button type=\"button\" class=\"gi-tab\" :class=\"{'is-active': tab==='pay'}\" role=\"tab\" :aria-selected=\"tab==='pay'\" @click=\"tab='pay'\">Оплата и доставка</button>");
+    }
     tpl.push("</div>");
-    tpl.push("<div class=\"gi-tab-panel\" v-show=\"tab==='desc'\" role=\"tabpanel\"><p v-for=\"(t,i) in product.desc\" :key=\"i\" class=\"gi-desc__p\">{{ t }}</p></div>");
+    if (showDesc) {
+      tpl.push("<div class=\"gi-tab-panel\" v-show=\"showDesc && tab==='desc'\" role=\"tabpanel\"><p v-for=\"(t,i) in product.desc\" :key=\"i\" class=\"gi-desc__p\">{{ t }}</p></div>");
+    }
     if (showSpecs) {
-      tpl.push("<div class=\"gi-tab-panel\" v-show=\"tab==='specs'\" role=\"tabpanel\"><dl class=\"good-in__specs\" v-if=\"product.specs && product.specs.length\">");
+      tpl.push("<div class=\"gi-tab-panel\" v-show=\"showSpecs && tab==='specs'\" role=\"tabpanel\"><dl class=\"good-in__specs\" v-if=\"product.specs && product.specs.length\">");
       tpl.push("<template v-for=\"(sp,i) in product.specs\" :key=\"i\"><dt>{{ sp[0] }}</dt><dd>{{ sp[1] }}</dd></template></dl></div>");
+    }
+    if (showFaq) {
+      tpl.push("<div class=\"gi-tab-panel gi-tab-panel--faq\" v-show=\"showFaq && tab==='faq'\" role=\"tabpanel\">");
+      tpl.push("<div class=\"gi-faq\" v-if=\"product.faq && product.faq.length\"><details v-for=\"(f,i) in product.faq\" :key=\"i\" class=\"faq-item\" :open=\"i===0\"><summary class=\"faq-item__question\">{{ f.question }}</summary><div class=\"faq-item__answer\">{{ f.answer }}</div></details></div>");
+      if (faqHelp) {
+        tpl.push("<div class=\"faq-help\" v-if=\"faqHelp\"><div class=\"h3 faq-help__title\">Не нашли ответ на свой вопрос?</div><p class=\"faq-help__text\">Посмотрите условия доставки и оплаты или задайте вопрос менеджеру — ответим в течение рабочего дня.</p><div class=\"faq-help__actions\"><a class=\"btn btn-primary\" href=\"/delivery\">Доставка и оплата</a><button class=\"btn btn-outline\" type=\"button\" data-jmodal-open=\"modal_ask_question\">Задать вопрос</button></div></div>");
+      }
+      tpl.push("</div>");
+    }
+    if (showPay) {
+      tpl.push("<div class=\"gi-tab-panel\" v-show=\"showPay && tab==='pay'\" role=\"tabpanel\"><div class=\"gi-pay\"><div class=\"gi-pay__tiles\">");
+      tpl.push("<div class=\"gi-pay__tile\"><b>Оплата</b><span>картой, по счёту, в рассрочку</span></div>");
+      tpl.push("<div class=\"gi-pay__tile\"><b>Доставка</b><span>курьером или самовывозом</span></div>");
+      tpl.push("<div class=\"gi-pay__tile\"><b>Гарантия</b><span>официальная, от производителя</span></div>");
+      tpl.push("<div class=\"gi-pay__tile\"><b>Возврат</b><span>14 дней без объяснения причин</span></div>");
+      tpl.push("</div></div></div>");
     }
     tpl.push("</div></template>");
 
@@ -1203,6 +1237,13 @@
       " data-badges='" + attrJson(badges) + "'" +
       " data-photos='" + attrJson(photos) + "'" +
       " data-desc='" + attrJson(desc) + "'" +
+      " data-faq='" + attrJson(faq) + "'" +
+      " data-show-tabs='" + (showTabs ? '1' : '0') + "'" +
+      " data-show-desc='" + (showDesc ? '1' : '0') + "'" +
+      " data-show-specs='" + (showSpecs ? '1' : '0') + "'" +
+      " data-show-faq='" + (showFaq ? '1' : '0') + "'" +
+      " data-show-pay='" + (showPay ? '1' : '0') + "'" +
+      " data-show-faq-help='" + (faqHelp ? '1' : '0') + "'" +
       " data-specifications='" + attrJson(specs) + "'";
     /* Модалка «Заказать в 1 клик» в превью — статичная заглушка (реальная
        форма F-06 подключается на проде партиалом block/product_detail.html). */

@@ -3688,6 +3688,31 @@
             "label": "Характеристики",
             "kind": "bool",
             "default": true
+          },
+          {
+            "name": "showDesc",
+            "label": "Вкладка «Описание»",
+            "kind": "bool",
+            "default": true
+          },
+          {
+            "name": "showFaq",
+            "label": "Вкладка «Частые вопросы»",
+            "kind": "bool",
+            "default": true,
+            "hint": "Вопросы товара (FAQ) — после «Характеристик». Вкладка появляется, когда у товара есть включённые вопросы."
+          },
+          {
+            "name": "showPay",
+            "label": "Вкладка «Оплата и доставка»",
+            "kind": "bool",
+            "default": true
+          },
+          {
+            "name": "showFaqHelp",
+            "label": "Блок «Не нашли ответ?» во вкладке FAQ",
+            "kind": "bool",
+            "default": true
           }
         ]
       },
