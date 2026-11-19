@@ -43,6 +43,16 @@ On branch `vue3` the build runs through **Vite**; Vue CLI (`build/config/*`) is 
 `page_constructor/editor/BlockEditor.vue` (поэтому `BlockEditor` и общие модули
 движка есть в обеих сборках — это нормально).
 
+**Граница DS-специфики.** DS-сущности/таблицы (`ds_*`) — только в тенантах
+`svcms`/`svcmsadmin` (их компоненты `src/components/svcmsManager|svcmsAdmin`,
+фичи `src/features/ds-*`, роуты/меню тенантов) и в их конфигах на бэке
+(`configs/svcms*`). Универсальные компоненты платформы (`src/components/fields/*`,
+`EditForm`, `AdminTable` и т.п.) не должны хардкодить имена `ds_*` таблиц или
+предполагать DS-структуру: поведение задаётся конфигом/атрибутами полей
+(`view_type`, `child_link_config`, `SiteFilesRoot` и т.д.), а комментарии/примеры
+— тенант-нейтральны. Перед правкой generic-файла проверяем: «это фича тенанта
+или платформы?»
+
 Проверка изоляции — `node scripts/check-tenant-dist.mjs <mode>`: свои фичи должны
 присутствовать (маркеры/артефакты), чужие — отсутствовать, плюс бюджет `dist/js`.
 Проверять надо **свежий** `dist` (`emptyOutDir`), а не серверный каталог: rsync идёт

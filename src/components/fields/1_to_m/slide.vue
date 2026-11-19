@@ -117,10 +117,11 @@
             </div>
         </template>
 
-        <!-- view type: inline_params — «Характеристики товара» (ds_good):
-             таблица «Характеристика | Значение» без drag и иконок; значение
-             правится прямо в строке (change_in_slide, автосохранение через
-             /1_to_m/update_field). Названия подтягивает params_prefill.py. -->
+        <!-- view type: inline_params — таблица «параметр | значение» без drag
+             и иконок; значение правится прямо в строке (change_in_slide,
+             автосохранение через /1_to_m/update_field). Набор строк и
+             заголовки задаёт конфиг поля (например, характеристики товара
+             в тенанте svcms). -->
         <template v-else-if="field.view_type=='inline_params'">
             <table class="one_to_m" v-if="values && values.length">
                 <thead>
@@ -202,9 +203,9 @@
     <!-- /slide -->
 
     <!-- inline_params без строк: та же таблица появится после автоподтягивания
-         (params_prefill) или выбора рубрики с характеристиками -->
+         из конфига/внешнего источника или изменения связанного поля -->
     <div v-else-if="field.view_type=='inline_params'" class="one_to_m_empty">
-        Характеристик нет — проверьте рубрику товара
+        Значений нет — проверьте привязку и связанное поле
     </div>
     </div>
 </template>

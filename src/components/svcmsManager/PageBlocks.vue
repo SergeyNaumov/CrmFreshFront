@@ -13,7 +13,7 @@
   </div>
 </template>
 <script>
-// Двухрежимное поле ds_text.body:
+// Двухрежимное поле текста сущности:
 //   mode=text   — обычный wysiwyg (HTML);
 //   mode=blocks — JSON конверта svcms.page_blocks (только блоки type=text).
 // В blocks-режиме переиспользуется BlockEditor конструктора страниц.
