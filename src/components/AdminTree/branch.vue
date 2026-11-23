@@ -54,7 +54,7 @@
                 item-key="id"
                 :group="{ name: 'admin-tree', pull: true, put: true }"
                 ghost-class="gallery_ghost"
-                :disabled="!form.sort"
+                :disabled="!form.sort || !!form.read_only"
                 :move="on_drag_move"
                 @end="move_end"
             >
@@ -95,6 +95,7 @@
                 :list="list"
                 item-key="id"
                 :group="{ name: 'admin-tree', pull: true, put: true }"
+                :disabled="!!form.read_only"
                 :move="on_drag_move"
                 @start="move_start" @end="move_end"                
             >   

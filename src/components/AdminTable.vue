@@ -10,7 +10,7 @@
               
               <p v-if="0"><a href="">Загрузка / сохранение фильтров</a></p>
               
-              <v-card v-if="search_plugin_panel && search_plugin.length" class="plugins_panel">
+              <v-card v-if="!permissions.read_only && search_plugin_panel && search_plugin.length" class="plugins_panel">
                 <v-toolbar density="compact" class="plugins_panel_toolbar" @click="toggle_plugins">
                   <v-app-bar-nav-icon color="primary"></v-app-bar-nav-icon>
                   <v-list-subheader>Инструменты ({{search_plugin.length}})</v-list-subheader>
@@ -24,7 +24,7 @@
                   </div>
                 </div>
               </v-card>
-              <div v-else-if="search_plugin.length" class="search_plugin">
+              <div v-else-if="!permissions.read_only && search_plugin.length" class="search_plugin">
                 <div v-for="(sp,idx) in search_plugin" :key="'sp'+idx">
                   <v-icon size="small" color="primary">{{sp.icon}}</v-icon>
                   <a href="" @click.prevent="sp.link ? $router.push(sp.link) : go_search_plugin(sp.name)">{{sp.title}}</a>

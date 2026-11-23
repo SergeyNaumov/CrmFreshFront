@@ -102,6 +102,14 @@ env: `SSH_PORT`, `SSH_USER`, `SSH_HOST`, `REMOTE_DIR`.
 Правило: правка админки — `./build/svcms.admin`; правка менеджера — `./build/svcms.manager`.
 Не гонять `npm run build` / `npm run build_svcms` напрямую: в скриптах ещё и деплой.
 
+**Жёсткое правило для svcms-manager:** деплой фронта менеджера — только
+`./build/svcms.manager`. Запрещено: `npm run build` (не тот base `/`), ручной
+rsync/cp `dist` в `/var/www/svcms/manager/frontend`, выкладка отдельных файлов
+мимо скрипта. Любое отклонение ломает `/manager` (инцидент: выкладка dist mode
+default перезаписала index.html на ссылки `/js/...`). После деплоя прогонять
+smoke-проверку: `/manager/` отдаёт 200 и index с `/manager/js/...`, логин/главная
+открываются, изменённый экран работает, в консоли/Network нет 404/ошибок base.
+
 ### Favicon — деплой его не перезатирает
 
 `index.html` ссылается на `/favicon.ico` (у менеджера — `/manager/favicon.ico`), т.е. файл

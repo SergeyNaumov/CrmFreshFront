@@ -31,13 +31,14 @@
                   <div class="item">
                         <template v-if="l.type=='text'">
                           {{l.header}}:
-                          <input type="text" v-model="l.value" @keyup="change(l)">
+                          <input type="text" v-model="l.value" @keyup="change(l)" :disabled="read_only || !!l.read_only">
                         </template>
                         <template v-if="l.type=='textarea'">
                           {{l.header}}:
                           <textarea
                             v-model="l.value"
                             @keyup="change(l)"
+                            :disabled="read_only || !!l.read_only"
                           />
                         </template>
                         <template v-if="l.type=='wysiwyg'">
@@ -51,6 +52,7 @@
                           <input type="file"
                           :id="'const_file_'+l.name"
                           @change="file_upload(l)"
+                          :disabled="read_only || !!l.read_only"
                           />
                           <div v-if="l.value">
                             <a :href="filedir+'/'+l.value" target="_blank">открыть в браузере</a> |
@@ -59,10 +61,10 @@
 
                         </template>
                         <template v-if="l.type=='checkbox'">
-                            <input type="checkbox"   v-model="l.value" @change="change(l)"> {{l.header}}
+                            <input type="checkbox"   v-model="l.value" @change="change(l)" :disabled="read_only || !!l.read_only"> {{l.header}}
                         </template>
                         <template v-if="l.type=='switch'">
-                            <v-switch   v-model="l.value" @update:model-value="change(l)"/>
+                            <v-switch   v-model="l.value" @update:model-value="change(l)" :disabled="read_only || !!l.read_only"/>
                         </template>
                         <template v-if="l.type=='select'">
                             {{l.header}}:
@@ -177,11 +179,12 @@ export default {
           addr_map:null,     // экземпляр карты Leaflet (вкладка «Адрес и карта»)
           addr_marker:null,  // маркер выбранной точки
           tabs:[],
-          form:{},
+          form:{read_only:false},
           config:'',
           filedir:'',
           list:[], // список типов констант
-          errors:[]
+          errors:[],
+          read_only:false
         }),
 
         mounted () {
@@ -216,7 +219,7 @@ export default {
 
           },
           file_upload(l){
-            
+            if(this.read_only || l.read_only) return
             let file = document.getElementById('const_file_'+l.name).files[0];
             if(file){
               
@@ -260,6 +263,8 @@ export default {
                 let d=r.data;
                 this.errors=d.errors
                 if(d.success){
+                  t.read_only=!!d.read_only
+                  t.form.read_only=!!d.read_only
                   for(let l of d.list){
                     if(l.type=='checkbox' || l.type=='switch')
                         l.value=l.value?true:false;
@@ -268,6 +273,7 @@ export default {
                       if(l.type=='text' || l.type=='textarea')
                         l.value=''                      
                     
+                    if(t.read_only) l.read_only=1
                     l.begin_value=l.value,
                     l.saved=false;
                     
@@ -288,6 +294,7 @@ export default {
             )
           },
           change(l){
+            if(this.read_only || l.read_only) return
             if(l.before_value==l.value) // если значение не поменялось -- ничего не делаем
               return
 
@@ -387,6 +394,7 @@ export default {
             return f ? f.value : ''
           },
           set_point(lat,lon){ // точка на карте -> поля «Широта»/«Долгота»
+            if(this.read_only) return
             let lat_f=t.list.find(f=>f.name=='map_lat'),
                 lon_f=t.list.find(f=>f.name=='map_lon')
             if(lat_f){

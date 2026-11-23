@@ -76,7 +76,7 @@
                                 </span>
                             </th>
                             <th class="controls"
-                              v-if="!permissions.not_edit || permissions.make_delete"
+                              v-if="(!permissions.not_edit && !permissions.read_only) || permissions.make_delete"
                             >
                             </th>
                           </tr>
@@ -199,10 +199,10 @@
                                   
                                 </div>
                               </td>
-                              <td class="text-left text-md-right controls" v-if="!permissions.not_edit || permissions.make_delete">
+                              <td class="text-left text-md-right controls" v-if="(!permissions.not_edit && !permissions.read_only) || permissions.make_delete">
                                 
                                 
-                                <v-btn size="small" v-if="!permissions.not_edit" @click="go_to_edit(tr.key)" >
+                                <v-btn size="small" v-if="!permissions.not_edit && !permissions.read_only" @click="go_to_edit(tr.key)" >
                                   <a :href="edit_link(tr)" @click.prevent="go_to_edit(tr.key)">
                                     <v-icon  color="primary" size="small">edit</v-icon>
                                   </a>

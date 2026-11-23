@@ -7,8 +7,8 @@
       <span class="fn_root" v-if="root_label">корень: <b>{{ root_label }}</b></span>
       <v-btn size="small" variant="text" :disabled="cur_dir == '.'" @click="go_up">вверх</v-btn>
       <v-btn size="small" variant="text" @click="reload">обновить</v-btn>
-      <v-btn size="small" variant="text" @click="toggle_create_dir">{{ show_create_dir ? 'отмена' : 'создать папку' }}</v-btn>
-      <v-btn size="small" variant="text" @click="toggle_create_file">{{ show_create_file ? 'отмена' : 'создать файл' }}</v-btn>
+      <v-btn v-if="!read_only" size="small" variant="text" @click="toggle_create_dir">{{ show_create_dir ? 'отмена' : 'создать папку' }}</v-btn>
+      <v-btn v-if="!read_only" size="small" variant="text" @click="toggle_create_file">{{ show_create_file ? 'отмена' : 'создать файл' }}</v-btn>
       <v-spacer />
       <div class="fn_views">
         <v-btn icon size="small" variant="text" title="Список" :color="view == 'list' ? 'primary' : undefined" @click="set_view('list')"><v-icon size="small">mdi-view-list</v-icon></v-btn>
@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <div class="fn_bar" v-if="show_create_dir">
+    <div class="fn_bar" v-if="show_create_dir && !read_only">
       <v-text-field
         v-model="new_dir"
         label="имя папки"
@@ -29,7 +29,7 @@
       <v-btn size="small" color="primary" :disabled="!new_dir || creating" @click="create_dir">создать папку</v-btn>
     </div>
 
-    <div class="fn_bar" v-if="show_create_file">
+    <div class="fn_bar" v-if="show_create_file && !read_only">
       <v-text-field
         v-model="new_name"
         label="имя файла"
@@ -62,7 +62,7 @@
             v-for="it in items"
             :key="it.name"
             :class="{fn_drop_row: drag_over == item_dir(it) && it.type == 'dir', fn_dragging: is_dragging(it)}"
-            :draggable="true"
+             :draggable="!read_only"
             @dragstart="on_drag_start(it, $event)"
             @dragend="on_drag_end"
             @dragover="it.type == 'dir' && on_drag_over(item_dir(it), $event)"
@@ -76,7 +76,7 @@
             </td>
             <td class="fn_size">{{ it.type == 'file' ? human_size(it.size) : '' }}</td>
             <td class="fn_date">{{ fmt_mtime(it.mtime) }}</td>
-            <td class="fn_actions">
+            <td class="fn_actions" v-if="!read_only">
               <v-icon size="default" title="переименовать" @click="ask_rename(it)">mdi-rename-box</v-icon>
               <v-icon size="default" title="переместить" @click="ask_move(it)">mdi-file-move</v-icon>
               <v-icon size="default" title="удалить" @click="ask_delete(it)">mdi-delete</v-icon>
@@ -94,7 +94,7 @@
           :key="it.name"
           class="fn_tile"
           :class="{fn_drop_row: drag_over == item_dir(it) && it.type == 'dir', fn_dragging: is_dragging(it)}"
-          :draggable="true"
+           :draggable="!read_only"
           @click="open_item(it)"
           @dragstart="on_drag_start(it, $event)"
           @dragend="on_drag_end"
@@ -106,7 +106,7 @@
           <v-icon :class="['fn_tile_icon', 'fn_ic_' + kind_of(it)]">{{ icon_of(it) }}</v-icon>
           <div class="fn_tile_name">{{ it.name }}</div>
           <div class="fn_tile_meta">{{ it.type == 'file' ? human_size(it.size) : '' }}</div>
-          <div class="fn_tile_actions">
+          <div class="fn_tile_actions" v-if="!read_only">
             <v-icon size="default" title="переименовать" @click.stop="ask_rename(it)">mdi-rename-box</v-icon>
             <v-icon size="default" title="переместить" @click.stop="ask_move(it)">mdi-file-move</v-icon>
             <v-icon size="default" title="удалить" @click.stop="ask_delete(it)">mdi-delete</v-icon>
@@ -347,6 +347,7 @@ export default {
       dirty: false,
       saving: false,
       saved: false,
+      read_only: false,
       cform: { read_only: 0 }
     }
   },
@@ -453,7 +454,13 @@ export default {
     },
     load_root() {
       this.$http.get(this.base).then(r => {
-        this.root = typeof r.data === 'string' ? r.data : ''
+        if (r.data && typeof r.data === 'object') {
+          this.root = String(r.data.root_directory || '')
+          this.read_only = !!r.data.read_only
+          this.cform.read_only = this.read_only ? 1 : 0
+        } else {
+          this.root = typeof r.data === 'string' ? r.data : ''
+        }
       }).catch(() => {})
     },
     read_dir(rel) {
@@ -527,6 +534,7 @@ export default {
       this.gallery_go(this.gallery_index + 1)
     },
     save_file() {
+      if(this.read_only) return
       this.saving = true
       this.request('/writefile', { dir: this.backend_dir(this.edited_path), body: this.file_body, charset: this.charset }).then(d => {
         this.saving = false
@@ -608,6 +616,7 @@ export default {
       else if (action == 'delete') this.ask_delete(it)
     },
     ctx_create_dir() {
+      if(this.read_only) return
       const it = this.ctx_item
       this.close_ctx()
       if (it && it.type == 'dir') {
@@ -619,6 +628,7 @@ export default {
       this.new_dir = ''
     },
     ctx_create_file() {
+      if(this.read_only) return
       const it = this.ctx_item
       this.close_ctx()
       if (it && it.type == 'dir') {
@@ -674,12 +684,13 @@ export default {
       const it = this.drag_item
       const ok = this.can_drop(dir)
       this.on_drag_end()
-      if (!ok) return
+      if (this.read_only || !ok) return
       this.request('/move', { from_dir: this.backend_dir(this.cur_dir), to_dir: this.backend_dir(dir), name: it.name }).then(d => {
         if (d.success) this.read_dir(this.cur_dir)
       })
     },
     ask_delete(it) {
+      if(this.read_only) return
       this.pending = it
       this.confirm_text = 'Удалить ' + (it.type == 'dir' ? 'папку' : 'файл') + ' «' + it.name + '»' + (it.type == 'dir' ? ' со всем содержимым' : '') + '?'
       this.confirm_open = true
@@ -692,6 +703,7 @@ export default {
       })
     },
     ask_rename(it) {
+      if(this.read_only) return
       this.pending = it
       this.rename_new = it.name
       this.rename_open = true
@@ -707,6 +719,7 @@ export default {
       })
     },
     ask_move(it) {
+      if(this.read_only) return
       this.move_item = it
       this.move_to = this.cur_dir
       this.move_open = true

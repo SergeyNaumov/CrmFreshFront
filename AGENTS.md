@@ -68,10 +68,16 @@ svcms.manager). Сборка тенанта собирается **из мани
 
 ## Подводные камни (дорогие инциденты)
 
-- **Никогда не деплоить svcms-manager сборкой `npm run build`** (mode default,
-  base `/`): `index.html` получает ссылки в корень (`/js/index.<hash>.js`) и
-  `/manager` ломается. Только `build/svcms.manager` (или `build_svcms` + ручная
-  проверка base).
+- **Деплой фронта svcms-manager — ТОЛЬКО `./build/svcms.manager`** (из корня
+  `CrmFreshFront`). Никаких `npm run build`, `npm run build_svcms` + ручной
+  rsync/cp `dist`, выкладок в `/var/www/svcms/manager/frontend` руками и т.п.:
+  скрипт собирает `mode svcms` (base `/manager/`), проверяет base в
+  `dist/index.html`, проверяет изоляцию (`scripts/check-tenant-dist.mjs svcms`),
+  rsync'ает `dist/` с исключениями `files`/корневых `favicon*` и подкладывает
+  env-специфичный `configure.js`. После деплоя обязательно прогнать smoke:
+  открыть `/manager/`, проверить логин/главную, ключевой изменённый экран и
+  отсутствие ошибок в консоли/Network (200 на index/js/css, корректный base
+  `/manager/`).
 - **Имена чанков — с контентным хэшем** (`js/index.<hash>.js`, `css/x.<hash>.css`):
   rsync идёт без `--delete`, старые файлы остаются на стенде. Без хэшей браузер
   смешивает старый `index.js` с новыми чанками и падает на несовпадении
