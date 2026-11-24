@@ -42,6 +42,35 @@ const legacy = {
 - Do not change `@mdi/font@4.9.95`, `public/dist/fontawesome`, `public/dist/googleapis.com-Material-plus-Icons.css`.
 - Check in the browser that server-provided names (`{{item.icon}}`) render and which set they are expected in; add a Material Icons branch (`<i class="material-icons">{{icon}}</i>`) if needed.
 
+## Иконки пунктов левого меню (`item.icon`)
+
+`item.icon` приходит с бэкенда строкой и рендерится через `v-icon`
+(`components/left_menu_item.vue`), т.е. через `LegacyIcon` (см. выше). Допустимы
+только форматы, которые он разбирает: `fa fa-<name>` / `fas|far|fab fa-<name>`,
+`fa-<name>`, `mdi-<name>`, либо голое имя-лигатура Material Icons. Начертания
+**FontAwesome Pro** (`fa-duotone`, `fa-light`, `fa-thin`, `fa-sharp`) не
+подключены — в `dist/fontawesome/all.css` только free.
+
+Как ломается:
+
+- `"icon":"fa-duotone fa-image"` → набор `fa-duotone` неизвестен, `v-icon`
+  откатывается на `material-icons` и печатает строку `fa-duotone fa-image`
+  **текстом** в 20-пиксельном `.icon_slot`; текст вылезает вправо и наезжает на
+  название пункта.
+- `"icon":"fa fa-duotone fa-suitcase"` → базовый класс `fa` есть, но глифа
+  duotone нет — иконка просто пустая.
+
+Проверка имени до правки: `grep -c "\.fa-<name>:before" /manager/dist/fontawesome/all.css`
+(free-набор: `fa-robot`, `fa-images`, `fa-briefcase` есть). После правки
+`conf_projects/project_<id>/left_menu.py` менеджер нужно перезапустить
+(`systemctl restart svcms.manager.service`) — модуль кэшируется в `sys.modules`.
+В браузере признак поломки: у `i.v-icon` в меню непустой `textContent`, а класс
+`material-icons`.
+
+Случай 2026-11-24, проект 5759 (`digitalstrateg.ru`): «Администрирование бота»
+и «Слайдер изображений» были с `fa-duotone fa-image` → заменены на `fa fa-robot`
+и `fa fa-images`, у «Кейсы» `fa fa-duotone fa-suitcase` → `fa fa-briefcase`.
+
 ## TODO
 
 - Fate of `src/plugins/vuetify.js` (delete as dead code, or make it work).
