@@ -140,6 +140,28 @@ PC.buildPreviewDoc(markup, t)  документ iframe (preview.js:122)
 
 Новый тип блока: 1) схема (в `svcms-templates`, регенерация → `data/schema.{js,json}`) → 2) `RENDER[type]` в `render.js` → 3) запись в `map.js` → 4) демо-данные при `items_are_data` → 5) contract_classes должны найтись в CSS (`pc.mjs classes <id>`) → 6) `pc.mjs check`.
 
+## `service_detail`: вкладки в preview
+
+`renderServiceDetail()` в `engine/render.js` повторяет прод-контракт
+`block/service_detail.html`: пять секций (`what_included`, `stages`, `terms`,
+`cost_terms`, `warranty`) собираются `serviceTabs()` в один
+`.service-tabs[data-tabs]` с общими `tab-btn`/`tab-panel`, `data-tab`/`data-panel`
+и ARIA-связями. Пустые секции пропускаются, первая непустая активна. Демо-значения
+нужны только для preview и не выгружаются в `domain_page.blocks`: реальные тексты
+редактируются в карточке `ds_service`, а не в параметрах блока.
+
+Дизайн-итерация 01.12.2026 (превью синхронизировано с продом): вкладки —
+`.service-tabs .tab-btn { font-size: 24px }`; FAQ и содержимое вкладок —
+полная ширина контента (`.service-in .detail-faq { max-width: none }`,
+`.service-section__body` без ограничения); H1 — токены проекта + вертикальная
+полоса слева. При правках шаблонных CSS/JS обязателен `npm run constructor:pack`.
+
+FAQ, галерея и `services_others` также присутствуют в preview. Контракт AJAX и
+переключения после повторного рендера — движок `agent-doc/js/service_in.md`.
+После правок `engine/render.js` или шаблонных CSS/JS обязателен
+`npm run constructor:pack`; полный smoke — `npm run build_svcmsadmin` и проверка
+5 кнопок/5 панелей/одной активной в iframe.
+
 ## Грабли
 
 - `page_head`/`page_head_hidden` на блоке выводят H1 + крошки и класс `section--page`; после этого `section-head` блока не печатается, а у товара/статьи уходит свой H2. Вынесено в 47 вариантов 22 типов (`page_head_hidden` — в 6) — проверяй `pc.mjs param page_head`.

@@ -48,4 +48,6 @@ Catalogue dir `src/components/fields/`. Backend `type` → component: [backend-c
 
 Registered in `dynamic_component_loader.js`; on `vue3` via static `import()` (a template string breaks Vite analysis). Backend `type` → `filter-*`: [backend-contract.md](backend-contract.md). `:search-input.sync` in `filters/{text,select}.vue`.
 
+`AdminTable.filter_toggle()` must only update `filter_on`/`filter_order` and call `get_on_filters()`. `init_on_filters()` is for the initial load of saved filters: it hides the panel for 100 ms and remounts cards, so calling it on every toggle makes «Используемые фильтры» flicker and redraw slowly.
+
 A `codelist` column in the results is rendered read-only as `pre.codelist_result` (`FindResults.vue`). The backend sends `type:'html'` for every field without `make_change_in_search`, so the real type is resolved by `result_type(td)` in `result_objects/FindResultsMethods.js` via the `filters` prop — checking `td.type` alone would never match.

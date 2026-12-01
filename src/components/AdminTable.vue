@@ -429,13 +429,9 @@ export default {
           if(typeof value !== 'undefined')
             f.filter_on = value;
           if(f.filter_on)
-            f.filter_order=this.ORDER;
-          
-          this.filters=this.filters
-          this.init_on_filters()
+            f.filter_order=this.ORDER++;
 
           this.get_on_filters();
-          this.ORDER++;
     },
     get_query(){
       let q=[];

@@ -1266,6 +1266,53 @@
     return '<div id="good_in" ' + attrs + ' class="good-in ' + esc(v) + '">' +
       '<template id="good_in_tpl">' + tpl.join('') + '</template>' + seo + '</div>' + oneClickModal;
   }
+  function serviceRichText(value) {
+    value = String(value || '');
+    if (/<[^>]+>/.test(value)) return value;
+    return value.split(/\r?\n/).filter(function (line) {
+      return line.trim();
+    }).map(function (line) {
+      return '<p>' + esc(line) + '</p>';
+    }).join('');
+  }
+  function serviceTabs(items) {
+    var filled = items.filter(function (item) { return !!item.value; });
+    if (!filled.length) return '';
+    return '<div class="service-tabs" data-tabs>' +
+      '<div class="tab-btns" role="tablist" aria-label="Информация об услуге">' +
+      filled.map(function (item, idx) {
+        return '<button class="tab-btn' + (idx === 0 ? ' is-active' : '') + '" type="button" role="tab"' +
+          ' id="' + esc(item.id) + 'Tab" data-tab="' + esc(item.id) + '" aria-controls="' + esc(item.id) + '"' +
+          ' aria-selected="' + (idx === 0 ? 'true' : 'false') + '">' + esc(item.label) + '</button>';
+      }).join('') + '</div>' +
+      filled.map(function (item, idx) {
+        return '<section class="service-section tab-panel' + (idx === 0 ? ' is-active' : '') + '"' +
+          ' id="' + esc(item.id) + '" data-panel="' + esc(item.id) + '" role="tabpanel"' +
+          ' aria-labelledby="' + esc(item.id) + 'Tab" aria-hidden="' + (idx === 0 ? 'false' : 'true') + '">' +
+          '<div class="h2 service-section__title">' + esc(item.title) + '</div>' +
+          '<div class="service-section__body">' + serviceRichText(item.value) + '</div></section>';
+      }).join('') + '</div>';
+  }
+  function serviceFaq(items) {
+    if (!items || !items.length) return '';
+    return '<section class="detail-faq faq-block" aria-label="Вопросы и ответы">' +
+      '<div class="h2 detail-faq__title">Частые вопросы</div>' +
+      items.map(function (item, idx) {
+        return '<details class="faq-item"' + (idx === 0 ? ' open' : '') + '>' +
+          '<summary class="faq-item__question">' + esc(item.question) + '</summary>' +
+          '<div class="faq-item__answer">' + serviceRichText(item.answer) + '</div></details>';
+      }).join('') + '</section>';
+  }
+  function serviceGallery(items) {
+    if (!items || !items.length) return '';
+    return '<section class="service-gallery" id="serviceGallery" aria-label="Фотогалерея услуги">' +
+      '<div class="h2 service-section__title">Фотогалерея</div>' +
+      '<div class="service-gallery__grid">' + items.map(function (item) {
+        var src = item.photo_and_path || item.photo || '';
+        return '<a class="service-gallery__item" href="' + esc(src) + '" data-fancybox="service-gallery" data-caption="' + esc(item.header || '') + '">' +
+          '<img src="' + esc(src) + '" alt="' + esc(item.header || '') + '" loading="lazy"></a>';
+      }).join('') + '</div></section>';
+  }
   function renderServiceDetail(block) {
     var noIcons = bool(block, 'noIcons');
     var showPrice = defBool(block, 'showPrice', true);
@@ -1276,6 +1323,25 @@
     var price = p(block, 'price', '1 500');
     var body = items(block).map(function (x) { return x.text || x.anons || ''; }).filter(Boolean);
     if (!body.length) body = ['Описание услуги и что в неё входит.', 'Сроки, этапы и условия работы.'];
+    var included = p(block, 'what_included', 'Подбор решения под задачу\nЗамер и оценка объёма работ\nВыполнение работ по договору\nПроверка результата');
+    var stages = p(block, 'stages', 'Заявка и уточнение требований\nПодготовка и согласование\nВыполнение работ\nПриёмка и рекомендации');
+    var terms = p(block, 'terms', 'Старт — в течение рабочего дня\nОсновной объём — от 3 до 10 рабочих дней\nСложные работы — по индивидуальному графику');
+    var cost = p(block, 'cost_terms', 'Цена ' + price + ' ₽\nСтоимость фиксируется до начала работ\nДоплаты только за отдельные опции по согласованию');
+    var warranty = p(block, 'warranty', 'Гарантия на выполненные работы — 12 месяцев\nИсправления по гарантийным случаям бесплатно');
+    var faq = p(block, 'faq', [
+      {question: 'Сколько стоит услуга?', answer: 'Стоимость ' + price + ' ₽. Точную смету подтверждаем после уточнения объёма.'},
+      {question: 'Какой срок выполнения?', answer: 'Основной объём — от 3 до 10 рабочих дней. Старт — в течение рабочего дня.'},
+      {question: 'Что нужно для старта?', answer: 'Опишите задачу и исходные данные — подготовим план и назовём сроки.'}
+    ]);
+    var gallery = p(block, 'gallery', [
+      {header: 'Процесс выполнения услуги', photo: photo},
+      {header: 'Материалы и оборудование', photo: photo},
+      {header: 'Результат работы', photo: photo}
+    ]);
+    var others = p(block, 'services_others', [
+      {header: 'Доставка и установка', anons: 'Поможем смонтировать и подключить оборудование на объекте.', icon: '🚚', url: '/service/dostavka'},
+      {header: 'Сервис и сопровождение', anons: 'Поддержка после выполнения работ: настройка, проверка, консультации.', icon: '🛠', url: '/service/service'}
+    ]);
     var icon = !noIcons
       ? '<span class="service-hero__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>'
       : '';
@@ -1297,7 +1363,24 @@
           '</div>' +
         '</div>' +
         '<div class="service-in__body" id="serviceInBody">' + body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+        serviceTabs([
+          {id: 'serviceIncluded', label: 'Что входит', title: 'Что входит в услугу', value: included},
+          {id: 'serviceStages', label: 'Этапы', title: 'Этапы работы', value: stages},
+          {id: 'serviceTerms', label: 'Сроки', title: 'Сроки выполнения', value: terms},
+          {id: 'serviceCost', label: 'Стоимость', title: 'Стоимость и ограничения', value: cost},
+          {id: 'serviceWarranty', label: 'Гарантия', title: 'Гарантия', value: warranty}
+        ]) +
+        serviceFaq(faq) +
+        serviceGallery(gallery) +
       '</article>' +
+      '<section class="service-others" aria-label="Вас могут заинтересовать другие услуги">' +
+        '<div class="h2 service-others__title">Вас могут заинтересовать другие услуги</div>' +
+        '<div class="service-others__grid">' + others.map(function (s) {
+          return '<a class="service-tile" href="' + esc(s.url || '#') + '">' +
+            '<span class="service-tile__icon">' + esc(s.icon || '') + '</span>' +
+            '<span><span class="service-tile__title">' + esc(s.header) + '</span>' +
+            '<span class="service-tile__anons">' + esc(s.anons) + '</span></span></a>';
+        }).join('') + '</div></section>' +
       '<nav class="service-in__nav" aria-label="Навигация по услугам">' +
         '<button class="service-nav__btn" type="button" aria-label="Предыдущая услуга"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg> Предыдущая</button>' +
         '<a class="service-in__all" href="/services/">К списку услуг</a>' +
