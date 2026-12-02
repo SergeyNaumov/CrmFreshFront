@@ -8,7 +8,7 @@
 | Item | Value |
 |---|---|
 | Frontend dev | `npm run dev` (Vite, `0.0.0.0:8081`); base/tenant = `mode` in `vite.config.js` ([build-and-tenant.md](build-and-tenant.md)) |
-| Backend stand | `~/projects/CrmFreshBackend-python-async` on `http://dev-crm.test/backend` (FastAPI, uvicorn), reload on — config edits apply without a restart |
+| Backend stand | `~/projects/MY/CrmFreshBackend-python-async` on `http://dev-crm.test/backend` (FastAPI, uvicorn), reload on — config edits apply without a restart |
 | Frontend runtime config | `public/configure.js` ([architecture.md](architecture.md)) |
 
 Backend `/config` returns `BaseUrl` and `controllers.left_menu`. Modes: `default|trade|svcms`.

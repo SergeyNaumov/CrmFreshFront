@@ -38,7 +38,7 @@ Handled JS-dependency errors: empty `value` on `select` normalized (`calc_values
 
 ## Verification
 
-Test config `~/projects/CrmFreshBackend-python-async/configs/svcmsmanager/test2` (table `test2` in DB `svcms`), reachable as `/edit_form/test2`. Verified with puppeteer:
+Test config `~/projects/MY/CrmFreshBackend-python-async/configs/svcmsmanager/test2` (table `test2` in DB `svcms`), reachable as `/edit_form/test2`. Verified with puppeteer:
 
 - `dep1=1` → `dep2/dep3/dep4` hidden; `dep1=4` → shown with new values.
 - cycle `x→y`, `y→x`: `x=abc` → `y=abc`, propagation stops (0 warnings, no step-limit message).
