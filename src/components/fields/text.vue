@@ -163,6 +163,9 @@
       this.error_message=this.field.error_message
     },
     value(){
+      if(this.value === null || this.value === undefined){
+        this.value=''
+      }
       this.field.value=this.value
       this.field.from='field-text component (text.vue)'
       if(!this.parent){

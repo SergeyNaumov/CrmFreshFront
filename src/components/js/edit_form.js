@@ -351,7 +351,7 @@ export function calc_values(self) {
 
     if (f.type != 'file') {
       let v = f.value
-      if (v === undefined) v = ''
+      if (v === undefined || v === null) v = ''
       if (f.type == 'checkbox' || f.type == 'switch') v = v ? 1 : 0
       values[f.name] = v
     }

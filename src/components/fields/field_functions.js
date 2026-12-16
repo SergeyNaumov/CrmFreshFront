@@ -1,8 +1,9 @@
 import { bus } from '../../main'
 
 export function field_update(new_data, self){
-    if(self.value !== new_data.value)
-      self.value=new_data.value
+    const value = new_data.value === null || new_data.value === undefined ? '' : new_data.value
+    if(self.value !== value)
+      self.value=value
     //console.log('self: ',self.field, self.field.description)
 
     // if('error_message' in new_data){
