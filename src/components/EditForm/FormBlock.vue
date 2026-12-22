@@ -187,7 +187,7 @@ import { tenantFieldTypes } from './field_types.js';
             return true
           if(field.type=='multiconnect')
             return false
-          if(/^(1_to_1_)?(wysiwyg|memo|1_to_m|password|file|datetime|code)$/.test(field.type))
+          if(/^(1_to_1_)?(wysiwyg|memo|1_to_m|password|file|datetime|code|page_blocks)$/.test(field.type))
             return false
           return true
           //(field.not_description && );
