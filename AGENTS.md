@@ -93,6 +93,12 @@ svcms.manager). Сборка тенанта собирается **из мани
 - **Хелпер с аргументом — только в `methods:`, не в `computed`**: вызов
   `this.helper(arg)` по computed получает инстанс компонента и рендер всего
   поля падает (поле молча исчезает из формы; инцидент с полем файла ds_clients).
+- **Шаблонные картинки конструктора** (`data/template/images/logo.svg` и
+  `public/page_constructor/template/images/logo.svg`) — копии из движка
+  (`sites/templates/2026/ds-constructor/images/`). Правя шаблонный `logo.svg`,
+  синхронизируй все 3 копии и проверяй, что текст влезает в `viewBox="0 0 236 58"`
+  (`text.getBBox()` ≤ 236): иначе в шапке/подвале логотип обрезается справа
+  (инцидент: `DigitalStrateg` → `DigitalStr…`).
 
 ## Agent rules
 
@@ -131,3 +137,29 @@ Globals, bus, startup — [architecture.md](agent-doc/architecture.md) · routes
 { "success": true,  "data": { }, "errors": [] }
 { "success": false, "errors": ["..."] }
 ```
+
+<!-- ssh-safety:start -->
+## SSH and SSHFS: connection safety rules (mandatory)
+
+Servers (`stg_w01`, `stg_w02`, `web01`, `spider`, etc.) run anti-bruteforce
+policing: **≥4 NEW TCP connections to the SSH port within 60 s → DROP our IP
+for 60 s** (`iptables recent`). One failed connect already burns 4 SYN
+retransmits, and every retry refreshes the ban — hanging both SSH and SSHFS.
+
+- **Never pass `ssh -S none`, `-o ControlMaster=no`, or `-o ControlPath=none`**
+  for agent/interactive `ssh`, `scp`, or `rsync`. `~/.ssh/config` already sets
+  a shared `Host *` socket (`ControlMaster auto`, `ControlPath ~/.ssh/cm/%C`,
+  `ControlPersist 10m`); reuse that single master connection.
+- **Use the aliases from `~/.ssh/config`** (`ssh stg_w01`, `ssh stg_w02`,
+  `ssh web01.trade.su`, `ssh spider`) instead of ad-hoc IP/port combinations.
+- **Serialize connections — no parallel `ssh`/`scp`/`rsync`.** Batch checks into
+  one call (`ssh <alias> 'bash -s' < script.sh` or `cmd1; cmd2`). Do not open
+  background/interactive SSH sessions or reconnect loops.
+- **On `Connection timed out` / `Connection reset by peer` — STOP, do not retry.**
+  Wait ≥130 s with zero connection attempts (any retry extends the ban).
+  Diagnose via the jump host `ssh -J web01.trade.su <alias>` (different source IP).
+- **SSHFS is managed only by `sshfs-monitor`.** Never run `sshfs` manually or
+  `pkill sshfs` / `fusermount -u`; use `sshfsctl status|mount|remount <name>`
+  (or `curl -X POST 127.0.0.1:8000/connections/<name>/remount`). Run bulk
+  `grep`/`find` server-side in one SSH call, not recursively over SSHFS.
+<!-- ssh-safety:end -->

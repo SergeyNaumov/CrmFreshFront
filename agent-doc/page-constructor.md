@@ -45,6 +45,11 @@ public/page_constructor/  ГЕНЕРИРУЕТСЯ `npm run constructor:pack` (�
   Пара — ключ записи сервиса «Текстовые блоки» (`ds_text_block`, синхронизация
   — `lib/svcmsmanager/text_blocks.py` в CrmFreshBackend). `compactParams`
   их не трогает (значения непустые).
+- **Подписи контактов:** `addressLabel` (text, дефолт «Адрес») у типов
+  `contacts_info`, `contact_form`, `page_contacts` — подпись пункта адреса.
+  Движок подставляет `params.addressLabel or 'Адрес'` (в `contacts_info` — для
+  элемента `contacts_list` с `field='address'`), превью — `render.js`
+  (`renderContacts`, `renderContactForm`, `renderPageContacts`).
 
 ## Схема: не читать файлы, спрашивать CLI
 

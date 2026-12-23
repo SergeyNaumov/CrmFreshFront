@@ -1019,7 +1019,7 @@
       '<div class="section-head section-head--no-flex"><div><h1 class="section-title">Контакты</h1></div></div>' +
       '<div class="contacts-layout">' +
         '<div class="contacts-panel"><h2>Как нас найти</h2>' +
-          '<ul class="contact__list"><li class="contact__item"><span class="contact__item-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span><div><div class="contact__item-title">Адрес шоурума</div><div class="contact__item-value">Москва, ул. Перерва, д.11</div></div></li></ul>' +
+          '<ul class="contact__list"><li class="contact__item"><span class="contact__item-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span><div><div class="contact__item-title">' + esc(p(block, 'addressLabel', 'Адрес')) + '</div><div class="contact__item-value">Москва, ул. Перерва, д.11</div></div></li></ul>' +
         '</div>' +
         '<div class="contacts-map"></div>' +
       '</div>' +
@@ -1834,7 +1834,7 @@
     var ft = global.PC_FOOTER_DATA || {};
     var icon = function (id) { return '<svg class="icon" aria-hidden="true"><use href="#' + esc(id) + '"></use></svg>'; };
     var items = [
-      { icon: 'i-pin', title: 'Адрес шоурума', value: ft.address || 'Москва, ул. Примерная, 1' },
+      { icon: 'i-pin', title: p(block, 'addressLabel', 'Адрес'), value: ft.address || 'Москва, ул. Примерная, 1' },
       { icon: 'i-phone', title: 'Телефон', value: hd.phone || '' },
       { icon: 'i-mail', title: 'Email', value: hd.email || '' },
       { icon: 'i-clock', title: 'Режим работы', value: hd.work_time || '' }
@@ -1865,9 +1865,11 @@
         }, '<svg class="icon icon-doc" aria-hidden="true"><use href="#i-dev-doc"></use></svg> Скачать реквизиты')) : '')));
   }
   function renderContacts(block) {
+    var addrLabel = p(block, 'addressLabel', '');
     return el('div', { class: 'contact' }, el('div', { class: 'contact__list' }, items(block).map(function (c) {
+      var title = (c.icon === 'i-pin' && addrLabel) ? addrLabel : c.title;
       return el('div', { class: 'contact__item' }, el('span', { class: 'contact__item-icon' }, el('svg', { class: 'icon' }, el('use', { href: '#' + (c.icon || 'i-phone') }))) +
-        el('div', { class: 'contact__item-body' }, el('div', { class: 'contact__item-title' }, esc(c.title)) +
+        el('div', { class: 'contact__item-body' }, el('div', { class: 'contact__item-title' }, esc(title)) +
           el('div', { class: 'contact__item-value' }, esc(c.value))));
     }).join('')) +
       (bool(block, 'showSocials') ? el('div', { class: 'contacts-soc' }, el('div', { class: 'socials' }, ['VK', 'OK'].map(function (s) { return link('#', 'socials__item', s); }).join(''))) : '') +
