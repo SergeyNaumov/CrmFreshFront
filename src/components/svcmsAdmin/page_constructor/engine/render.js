@@ -305,9 +305,13 @@
         }).join('') + '</div>'
       : '';
 
+    // Текст под логотипом: единая константа «Footer слоган» приходит в
+    // params.footer_slogan; пусто — показываем демо-текст превью.
+    var slogan = block.params.footer_slogan;
+    if (!slogan || !String(slogan).trim()) slogan = d.desc || '';
     var brand = '<div class="footer__col">' +
       '<div class="footer__brand"><img src="' + esc(d.logo || '') + '" width="106" height="26" alt="' + esc(d.orgname || '') + '"></div>' +
-      '<p class="footer__desc">' + esc(d.desc || '') + '</p></div>';
+      '<p class="footer__desc">' + esc(String(slogan).trim()) + '</p></div>';
 
     var contacts = bool(block, 'contacts')
       ? '<div class="footer__col"><h4 class="footer__title">Контакты</h4>' +
