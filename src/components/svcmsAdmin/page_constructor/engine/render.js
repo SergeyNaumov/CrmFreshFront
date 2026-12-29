@@ -19,6 +19,13 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  /** Плоский текст с переносами → абзацы <p>; готовый HTML выводим как есть. */
+  function textLines(v) {
+    var value = (v === null || v === undefined) ? '' : String(v);
+    if (value.indexOf('<') !== -1 && value.indexOf('>') !== -1) return value;
+    return value.split('\n').map(function (s) { return s.trim(); })
+      .filter(Boolean).map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('');
+  }
   function el(tag, attrs, inner) {
     var a = '';
     if (attrs) {
@@ -387,7 +394,7 @@
           el('div', { class: 'tb-split__body' },
             el('div', { class: 'tb-eyebrow' }, esc(p(block, 'eyebrow'))) +
             el('h2', null, header) + el('p', { class: 'tb-lead' }, esc(p(block, 'lead'))) +
-            el('p', null, esc(p(block, 'p1'))) +
+            textLines(p(block, 'p1')) +
             (p(block, 'btnText') ? link(p(block, 'btnUrl'), 'btn btn-primary', esc(p(block, 'btnText'))) : '')));
       case 'feature':
         return el('div', { class: 'tb-feature', style: '--tb-cols:' + esc(p(block, 'cols', 3)) },
@@ -451,7 +458,7 @@
           el('div', { class: 'tb-eyebrow' }, esc(p(block, 'eyebrow'))) +
           (ph ? '' : el('h2', null, header)) +
           (bool(block, 'leadOn') || p(block, 'lead') ? el('p', { class: 'tb-lead' }, esc(p(block, 'lead'))) : '') +
-          el('p', null, esc(p(block, 'p1'))) +
+          textLines(p(block, 'p1')) +
           (p(block, 'btnText') ? link('#', 'btn btn-primary', esc(p(block, 'btnText'))) : ''));
     }
   }
@@ -1321,6 +1328,7 @@
     var noIcons = bool(block, 'noIcons');
     var showPrice = defBool(block, 'showPrice', true);
     var showRegion = defBool(block, 'showRegion', true);
+    var regionText = p(block, 'regionText', 'Работаем по всей России');
     var title = p(block, 'title', 'Разработка дизайна');
     var anons = p(block, 'anons', 'Создаём современный и запоминающийся образ вашего бренда.');
     var photo = p(block, 'photo', 'images/preview/services/service-1.webp');
@@ -1359,7 +1367,7 @@
           '<div class="service-hero__body">' +
             '<p class="service-in__anons" id="serviceInAnons" itemprop="description">' + esc(anons) + '</p>' +
             (showPrice ? '<div class="service-in__price" id="serviceInPriceWrap">Цена от <b id="serviceInPrice">' + esc(price) + '</b> ₽</div>' : '') +
-            (showRegion ? '<p class="service-in__region"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Работаем по всей России</p>' : '') +
+            (showRegion ? '<p class="service-in__region"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> ' + esc(regionText) + '</p>' : '') +
             '<div class="service-in__actions">' +
               '<button class="btn btn-primary js-service-order" type="button" data-service="' + esc(title) + '">Заказать услугу</button>' +
               '<a class="btn btn-outline" href="/services/">Все услуги</a>' +

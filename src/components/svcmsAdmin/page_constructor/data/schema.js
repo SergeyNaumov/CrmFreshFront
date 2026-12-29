@@ -4423,6 +4423,13 @@
               "label": "Регион",
               "kind": "bool",
               "default": true
+            },
+            {
+              "name": "regionText",
+              "label": "Текст региона",
+              "kind": "text",
+              "default": "Работаем по всей России",
+              "hint": "Текст под ценой (при включённом «Регион»)."
             }
           ],
           "items": {
